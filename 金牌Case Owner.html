@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金牌 Case Owner · EA</title>
+<style>
+:root{
+  color-scheme:light;
+  --blue:#0052d9;--ink:#12305d;--muted:#526f95;--aqua:#078976;
+  --line:#d5e5f8;--gold:#ffb51c;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  color:var(--ink);background:#eef7ff;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background:
+  radial-gradient(ellipse at 77% 40%,#c7eeff 0,transparent 43%),
+  radial-gradient(ellipse at 6% 78%,#dce7ff 0,transparent 36%),
+  linear-gradient(150deg,#fafdff,#f1f7ff 52%,#e6f1ff)}
+body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(#6397d929 1px,transparent 1.6px) center/23px 23px;
+  mask-image:linear-gradient(90deg,#000,transparent 45%,#000)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:none;background:none;padding:0;user-select:none}
+button:focus-visible{outline:3px solid #0e7fff;outline-offset:4px}
+button:disabled{cursor:default}
+button,svg{-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+svg{display:block;overflow:visible}
+svg.icon{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.symbols{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.bg-traces{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;color:#8cb7eb;opacity:.35}
+.row{display:flex;align-items:center}
+.number{font-family:"Avenir Next",ui-rounded,"Segoe UI",Arial,sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
+.appbar{width:min(92%,1350px);height:clamp(60px,9vh,90px);margin:auto;justify-content:space-between;gap:16px}
+.brand{gap:12px;font-size:17px;font-weight:750;letter-spacing:.03em}
+.brand b{display:grid;place-items:center;width:44px;height:38px;color:white;letter-spacing:-1px;
+  background:linear-gradient(145deg,#00acff,#0758e3 75%);font:italic 900 21px/1 Arial,sans-serif;
+  box-shadow:0 4px 0 #034bbb,0 7px 13px #0052d928,inset 1px 2px 1px #ffffff55;border-radius:12px;transform:translateY(-2px)}
+.tools{gap:12px}
+.tool,.record{display:flex;align-items:center;justify-content:center;gap:7px;height:40px;font-size:14px;font-weight:650}
+.tool{padding:0 14px;border-radius:13px;background:#ffffffdb;border:1px solid #cbdff8;box-shadow:0 3px 0 #d8e7fa;color:#305382}
+.tool:hover,.outline:hover{background:#f8fcff;border-color:#83b5ff;color:var(--blue)}
+.tool:active{transform:translateY(2px);box-shadow:none}
+.record{margin-right:12px;color:var(--muted)}
+.record svg{color:#d88700;fill:#ffdf79;width:21px;height:21px}
+.record b{font-size:19px;color:var(--ink)}
+.primary,.outline{display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font-weight:750;letter-spacing:.035em;border-radius:16px;transition:transform .16s,filter .16s}
+.primary{box-shadow:0 6px 0 #033cba,0 13px 24px #0052d932,inset 0 2px 0 #ffffff55;
+  background:linear-gradient(115deg,#1288ff,#0055e7 76%);color:white;border:1px solid #0861ed;
+  padding:0 30px;height:54px;font-size:19px}
+.primary:hover:not(:disabled),.outline:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.primary:active:not(:disabled),.outline:active{transform:translateY(3px);box-shadow:0 2px 0 #0845a6}
+.outline{border:1px solid #bfd8ff;background:#fff;height:54px;padding:0 24px;font-size:16px;color:var(--blue);box-shadow:0 4px 0 #d0e3ff}
+.primary svg,.outline svg{width:21px;height:21px}
+.primary .play{stroke:none;fill:currentColor}
+.home{width:min(90vw,1250px);margin:auto;min-height:calc(100vh - clamp(60px,9vh,90px));display:flex;flex-direction:column;justify-content:center;padding:0 0 clamp(24px,5vh,70px)}
+.hero{display:grid;grid-template-columns:46% 54%;align-items:center;position:relative;min-height:380px}
+.intro{padding:0 0 2% 4%;z-index:1;min-width:0}
+h1{font-size:clamp(68px,min(7.28vw,11.7vh),102px);font-weight:1000;letter-spacing:-.045em;
+  line-height:1.34;white-space:nowrap;transform:skewX(-7deg) rotate(-3deg);transform-origin:left bottom;
+  margin:clamp(16px,3vh,30px) 0 15px -2px;color:#144795;
+  -webkit-text-stroke:2px currentColor;paint-order:stroke fill;
+  text-shadow:0 4px 0 white,0 7px 0 #b0d2ff,0 12px 24px #276acc26}
+h1 span{color:#086dff}
+h1 .swipe{position:absolute;bottom:-4px;left:.07em;width:2.02em}
+.intro .story{font-size:clamp(16px,1.3vw,20px);color:#405f87;line-height:1.85;margin-top:14px;font-weight:500}
+.story b{color:var(--ink)}
+.launch{gap:16px;margin-top:clamp(18px,3vh,30px)}
+.launch .primary{height:clamp(56px,7.8vh,68px);padding:0 clamp(28px,3vw,45px);font-size:22px;gap:13px;border-radius:18px}
+.launch .outline{height:clamp(54px,7.6vh,66px)}
+.hero-art{position:relative;display:grid;place-items:center}
+.scene{width:min(100%,78vh);margin:auto;overflow:visible;filter:drop-shadow(0 16px 16px #1857ab12)}
+.hover-bot{animation:float 3.7s ease-in-out infinite}
+.hover-chip{animation:float 3s ease-in-out infinite alternate}
+.sparks use{animation:twinkle 1.8s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.sparks use:nth-child(2n){animation-delay:-1s}
+.blink{animation:blink 5s ease infinite;transform-box:fill-box;transform-origin:center}
+.wave{transform-origin:86px 201px;animation:wave 4s ease-in-out infinite}
+.traveler{stroke-dasharray:6 35;animation:energy 1.25s linear infinite}
+.home-steps{display:flex;justify-content:center;align-items:center;gap:clamp(12px,2.5vw,40px);margin:clamp(24px,5vh,52px) auto 0;
+  padding:clamp(15px,2.4vh,25px) clamp(24px,3.6vw,56px);border-radius:26px;box-shadow:0 10px 45px #2762aa0d,0 1px 0 #fff inset;
+  background:linear-gradient(120deg,#ffffffd9,#ffffff9c);border:1px solid #fff}
+.home-steps>svg{color:#a3bedf;width:25px;height:25px}
+.step{display:flex;gap:15px;align-items:center}
+.step>i,.help-step>i{width:clamp(46px,4.1vw,62px);aspect-ratio:1;border-radius:18px;display:grid;place-items:center;
+  color:#0873e9;background:#e4f2ff;font-size:25px;transform:rotate(-5deg)}
+.step:nth-of-type(2)>i,#practice+.help-step>i{color:#8053db;background:#efe9ff;transform:rotate(4deg)}
+.step:nth-of-type(3)>i,.help-step+.help-step>i{color:#029582;background:#d9f8ed}
+.step h3{font-size:clamp(16px,1.35vw,19px);font-weight:750;line-height:1.4}
+.step p{color:var(--muted);font-size:clamp(13px,1.03vw,15px);margin-top:4px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes twinkle{0%,100%{opacity:.55;transform:scale(.75)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes blink{0%,47%,51%,100%{transform:scaleY(1)}49%{transform:scaleY(.09)}}
+@keyframes wave{0%,55%,83%,100%{transform:rotate(0)}62%,76%{transform:rotate(-11deg)}69%{transform:rotate(9deg)}}
+@keyframes energy{to{stroke-dashoffset:-82}}
+@keyframes pop{0%{opacity:0;transform:translateY(8px) scale(.94)}70%{opacity:1;transform:translateY(-1px) scale(1.012)}100%{transform:none}}
+.storage-alert{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:9px 14px;background:white;border:1px solid #f7c35a;border-radius:14px;color:#865011;font-size:13px;z-index:12}
+h1{font-size:clamp(44px,5.5vw,76px);line-height:1.12}
+h1 span{display:block;font-size:1.3em;color:#0967ed}
+h1 .ea-mark{display:inline-block;vertical-align:.07em;margin-right:.23em;padding:.08em .18em;border-radius:.22em;background:linear-gradient(145deg,#00abff,#0052d9 75%);box-shadow:0 .07em #003fae,inset 0 2px #ffffff80;color:white;font:italic 1000 .85em/1 Arial,sans-serif;letter-spacing:-.065em;text-shadow:none}
+#difficulty{--inset:3px;display:grid;grid-template-columns:max-content minmax(0,240px);align-items:center;margin-top:clamp(14px,2.5vh,24px);gap:7px 12px;font-size:14px;font-weight:650}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);padding:var(--inset);border-radius:12px;background:#dceafb}
+.levels label{position:relative;text-align:center;cursor:pointer}
+.levels input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.level{display:block;line-height:34px;border-radius:9px;color:#425e85}
+.levels input:hover+.level{background:#edf5ff}
+.levels input:checked+.level{background:white;color:var(--blue);font-weight:800;box-shadow:0 1px 4px #12305d24}
+.levels input:focus-visible+.level{outline:3px solid #ec9300;outline-offset:3px}
+#levelInfo{grid-column:2;margin-left:var(--inset);text-align:left;font-size:13px;font-weight:400;color:#526b90}
+@media(min-width:741px) and (max-height:780px){
+  .home{padding-bottom:14px}
+  .intro h1{font-size:min(5.5vw,8.6vh);margin:6px 0 10px}
+  .intro .story{line-height:1.5;margin-top:10px}
+  .home-steps{padding-block:12px}
+}
+.desk,dialog{font-size:15px;line-height:1.55}
+.desk{width:min(94%,1220px);margin:10px auto 32px}
+.panel,dialog{background:#ffffffed;border:1px solid white;border-radius:24px;padding:21px;box-shadow:0 10px 32px #235bb612,0 3px #cedeef;color:var(--ink)}
+.spread,.hud,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread,.hud{justify-content:space-between}
+.hud{background:linear-gradient(120deg,#103578,#125cdb);color:white;padding:14px 24px}
+.hud b{font-size:22px;margin-left:6px}
+.hud .number{color:#ffe083}
+.columns{display:grid;grid-template-columns:1fr 1.28fr 1fr;gap:16px;align-items:start}
+.desk h2,dialog h2{font-size:21px;display:flex;gap:9px;align-items:center}
+.desk h3{font-size:17px;margin:12px 0 6px}
+.desk p,dialog p{margin:8px 0;color:var(--muted)}
+.desk small{font-size:13px;color:var(--muted)}
+.tag{font-size:13px;font-weight:750;display:inline-block;background:#e2efff;color:var(--blue);padding:3px 9px;border-radius:9px}
+.L1,.late{color:#bf3544;background:#ffe6e7}
+.L2{color:#945000;background:#fff0ce}
+.good{background:#d7f7ed;color:#006957}
+.purple{background:#efe7ff;color:#6938b8}
+.card,.note,.action{border-radius:15px;padding:12px;border:1px solid var(--line);background:#f6faff}
+.card,.note{display:block;width:100%;text-align:left;margin-top:10px}
+.card strong{display:block;margin:4px 0;font-size:16px}
+.action,.card{transition:.15s}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:white;color:var(--blue);font-weight:700;padding:10px 14px}
+.action.main{background:var(--blue);color:white;border-color:var(--blue)}
+.wide{width:100%;margin-top:10px}
+.action:disabled,.card:disabled{opacity:.55}
+.card:not(:disabled):hover,.action:not(:disabled):hover,.selected,.card.target{border-color:#187aff;box-shadow:0 3px 12px #1975ff21;transform:translateY(-1px)}
+.selected,.card.target{background:#e7f3ff;outline:1px solid #187aff}
+.card[draggable=true]{cursor:grab}
+.worker{display:flex;gap:12px;align-items:center}
+.face{display:grid;place-items:center;border-radius:16px;width:48px;height:48px;background:#e1edff;font-size:29px;flex:none}
+.worker div{flex:1}
+progress{width:100%;display:block;height:9px;margin-top:6px;accent-color:var(--blue)}
+.coach{display:flex;align-items:center;gap:12px;padding:8px 14px;color:#224883;font-weight:650}
+.coach svg{width:56px;height:56px;flex:none}
+.note{background:#fff7e3;border-color:#ffe4a3;color:#734619}
+.desk .feedback{color:#ae421e;font-weight:650}
+.folder{background:#f3efff;border-color:#dfd4ff;color:#583f99}
+.clues,.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.clues .card{margin:0}
+.clues .found{background:#fff9df;border-color:#f5d891}
+.clues .selected{background:#dcfbf2;border-color:#00917e;outline-color:#00917e}
+.clues .card b{display:block;margin-bottom:4px}
+.investigation{max-width:940px;margin:auto}
+.investigation .panel{border-top:5px solid #9164e5}
+.investigation .action{margin-top:5px}
+.investigation h3{margin-top:18px}
+.summary{max-width:760px;margin:5vh auto;text-align:center;padding:32px;animation:pop .35s}
+.summary h2{justify-content:center;font-size:27px}
+.summary .number{font-size:42px;color:var(--blue)}
+.stats{margin:16px 0}
+.stats div{background:#eef6ff;padding:10px;border-radius:13px}
+.stats b{display:block;font-size:22px}
+.summary .actions{justify-content:center;margin-top:24px}
+dialog{width:min(92%,520px);padding:28px}
+dialog::backdrop{background:#0d285b80;backdrop-filter:blur(5px)}
+dialog p{margin:16px 0}
+@media(min-width:961px){
+  .desk{margin-top:0}
+  .desk .panel{padding:14px}
+  .desk .hud{padding:10px 20px}
+  .coach{padding:3px 14px}
+  .coach svg{width:46px;height:46px}
+  .columns .card{margin-top:7px;padding:8px 11px}
+  .worker .face{width:38px;height:38px;font-size:24px}
+  .worker div>div{display:inline-block;margin-left:8px}
+  .columns h3{margin:7px 0 3px}
+  .columns>section:first-child,.columns>section:last-child{max-height:calc(100vh - 200px);overflow:auto}
+  .worker{line-height:1.35}
+}
+@media(max-width:960px){
+  .columns{grid-template-columns:1fr 1.25fr}
+  .columns>section:last-child{grid-column:1/-1}
+  .intro{padding:0}.launch{gap:10px}.launch button{padding:0 16px!important}
+  .hero{grid-template-columns:50% 50%}.home-steps>svg{display:none}
+  .step{gap:7px}.home-steps{padding:18px}
+}
+@media(max-width:740px){
+  .brand span,.record svg,.home-steps,.tools .icon{display:none}
+  .tools,.appbar{gap:7px}.record{margin:0}.tool{padding:0 9px}
+  .hero,.columns,.clues{grid-template-columns:1fr}
+  .intro{text-align:center}.launch{justify-content:center}
+  .scene{max-width:min(340px,34vh)}.hero-art{order:-1}.home{justify-content:start;width:94vw}
+  h1 span{display:inline;font-size:1em}h1{font-size:8vw;transform:none;margin:4px 0 12px}
+  #difficulty{margin-top:16px;justify-content:center}.level{line-height:40px}
+  .launch .primary{font-size:18px}
+  .intro .story{font-size:14px}.launch{margin-top:16px}
+  .desk{font-size:14px}.panel{padding:14px}.hud b{font-size:17px}
+  .coach{padding:6px}.coach svg{width:40px}
+  .columns>section:first-child{max-height:255px;overflow:auto}
+}
+.role{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:8px;font-size:13px;font-weight:750;margin-right:6px}
+.r0{background:#dcf2ff;color:#005bb7}
+.r1{background:#eee5ff;color:#6a36bd}
+.r2{background:#ffebcf;color:#9e4900}
+.worker .role{vertical-align:middle}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.tray{background:#f0f5ff;padding:12px;border-radius:16px;text-align:center}
+.rack{display:grid;grid-template-columns:1fr 1.35fr 1.35fr 1fr;gap:5px;align-items:center;margin-top:9px}
+.rack>*{padding:8px 0;border-radius:9px;font-weight:700}
+.part{background:white;border:1px solid #bdd4f8;color:#1357bc}
+.part.alt{color:#7741bd;background:#f3eaff;border-color:#d8c3ff}
+.part[draggable=true]{cursor:grab;border-style:dashed}
+.lab .action{margin-top:10px}
+#reward{position:fixed;top:12%;left:50%;translate:-50% 0;z-index:10;pointer-events:none;background:#143875;color:#ffe28c;padding:10px 22px;border-radius:40px;font-weight:800;white-space:nowrap;box-shadow:0 6px 18px #12356c33}
+@media(max-width:800px){.lab{grid-template-columns:1fr}.rack{font-size:13px}.tray{padding:8px}}
+@media(max-width:740px){
+  .columns>section:first-child{display:flex;gap:8px;padding:8px}
+  .columns>section:first-child h2{display:none}
+  .columns>section:first-child .card{flex:0 0 195px;margin:0;padding:7px}
+  .columns>section:first-child .role,.worker small,.worker br{display:none}
+  .worker{padding:6px 10px;margin-top:6px}
+  .worker .face{width:32px;height:32px;font-size:23px}
+  .worker div>div{display:inline-block;margin-left:5px}
+  .columns{gap:8px}
+}
+#flow{display:flex;gap:6px;align-items:center;margin:12px 0 2px;font-size:13px;font-weight:700;color:#61758e}
+#flow:before{content:"疑案进度";padding-right:9px;border-right:1px solid #bccde5;margin-right:5px}
+#flow span{display:flex;align-items:center;gap:5px}
+#flow b{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#dae6f3}
+#flow i{flex:1;height:3px;background:#cfdef0;position:relative}
+#flow .past{color:#00755e}
+#flow .past b,#flow i.past{background:#06967e;color:white}
+#flow .now{color:#0758d6}
+#flow .now b{background:#1267ea;color:white}
+#flow i.moving{background:#1267ea}
+#film{--span:2.2s;width:min(94vw,650px);padding:24px;text-align:center;overflow:auto;border-radius:28px;background:linear-gradient(155deg,#fff,#e7f4ff);box-shadow:0 20px 90px #06285844}
+#film::backdrop{background:#102e5b99;backdrop-filter:blur(6px)}
+#film p{max-width:32em;margin:12px auto;color:#24466b;font-size:17px;line-height:1.8}
+#film h2{font-size:23px}
+#film:is(.correct,.passed) h2{color:#00755e;font-size:26px}
+#film .answer{margin:18px auto 10px;background:#dcf8ed;color:#006955;padding:14px;border-radius:16px;font-size:19px;font-weight:750}
+#film.passed .answer small{display:block;margin-top:6px;font-size:15px;font-weight:500}
+#film .primary{align-self:center;margin:8px auto;height:46px;font-size:17px;flex-shrink:0}
+.storyboard{position:relative;display:flex;align-items:center;justify-content:space-evenly;gap:10px;min-height:172px;margin:14px auto}
+.tile-art{position:relative;display:grid;justify-items:center;gap:8px;padding:14px 9px;border:1px solid #d5e7ff;border-radius:18px;background:white;box-shadow:0 6px 0 #d8e9fd;color:#1351a4;font-weight:750;min-width:0;flex:1;animation:arrive var(--span) both}
+.tile-art svg{width:46px;height:46px}
+.tile-art em{font:normal 34px/46px system-ui}
+.storyboard>.icon+.tile-art{animation-delay:calc(var(--span)*.3)}
+.storyboard>.icon+.tile-art+.icon+.tile-art{animation-delay:calc(var(--span)*.6)}
+.storyboard>.icon{color:#0b77fa;animation:pass var(--span) both}
+@keyframes arrive{0%{opacity:0;transform:translateY(-16px)}40%,100%{opacity:1;transform:none}}
+@keyframes pass{0%,15%{opacity:0;transform:translateX(-18px)}55%,100%{opacity:1;transform:translateX(0)}}
+.detect .tile-art:last-child svg{animation:search var(--span) both}
+@keyframes search{0%,80%{transform:translateX(-15px) scale(1.1)}40%{transform:translateX(18px) scale(1.45)}100%{transform:none}}
+.archive .tile-art{animation:collect var(--span) both}
+.archive .tile-art:first-child{--shift:105%}
+.archive .tile-art:nth-child(3){--shift:-105%}
+@keyframes collect{0%,36%{opacity:1}65%,100%{transform:translateX(var(--shift,0%)) scale(.55);opacity:0}}
+.gold-book{position:absolute;background:linear-gradient(125deg,#fff8cf,#ffc954);border:3px solid white;color:#804300;padding:16px 26px;border-radius:20px;box-shadow:0 6px 20px #e9a71255;animation:book var(--span) both}
+.gold-book svg{width:58px;height:58px;margin:auto}
+@keyframes book{0%,48%{opacity:0;transform:scale(.4)}72%{transform:scale(1.12)}88%,100%{opacity:1;transform:none}}
+.network{position:relative;width:min(100%,620px);height:clamp(295px,46vh,430px);margin:12px auto;color:#52d8ff}
+.network>svg{width:100%;height:100%;position:absolute;inset:0}
+.network path{fill:none;stroke:currentColor;stroke-width:4;vector-effect:non-scaling-stroke;stroke-dasharray:8 7}
+#film .network path{animation:stream .45s linear 5}
+@keyframes stream{to{stroke-dashoffset:-30}}
+.packet{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:10px;background:#ffda72;color:#593700;box-shadow:0 0 19px #ffd56399;padding:5px 9px;font-weight:800;opacity:0;animation:distribute 1.2s ease-in-out var(--delay) both}
+@keyframes distribute{0%{opacity:0}20%{opacity:1}85%{opacity:1;left:var(--x);top:var(--y)}100%{opacity:0;left:var(--x);top:var(--y)}}
+#film .node{animation:result .35s calc(1.35s + var(--delay)) backwards}
+@keyframes result{from{background:#d9edff;color:#144174}to{box-shadow:0 0 24px #8eeaff}}
+.scan-label{display:grid;place-items:center}
+.scan-label>*{grid-area:1/1}
+.scan-label b{animation:reveal .2s calc(1.35s + var(--delay)) backwards}
+.scan-label span{animation:reveal .2s calc(1.35s + var(--delay)) reverse both}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+#replay{background:#ffffff20;color:white;border-radius:12px;padding:8px 16px;align-self:center}
+.columns>section{min-width:0}
+.tree{font-size:13px;text-align:left;margin:10px auto;color:#1e293b;container-type:inline-size}
+.map-scroll{overflow-x:auto;border-radius:12px;background:radial-gradient(#dbe3ee 1px,transparent 1px) 0 0/14px 14px #f8fafc}
+.map-row{--wire:#94a3b8;display:grid;grid-template-columns:25% 1fr;gap:22px;align-items:center;min-width:270px;padding:12px 5px;line-height:1.45}
+.tree-root,.thought,.leaf{position:relative;border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px;box-shadow:0 2px 5px #0f172a0c;overflow-wrap:anywhere}
+.tree-root{border-width:2px;box-shadow:0 4px 10px #0f172a15}
+.tree .node-label{display:block;font-size:11px;font-weight:600;color:#0052d9;margin-bottom:4px}
+.branches{display:grid;grid-auto-rows:1fr;gap:12px;position:relative}
+.branch{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:center;position:relative}
+.thought{background:#fffbeb;border-color:#fcd34d}
+.thought .node-label{color:#b45309}
+.leaf small{display:block;margin-top:4px;color:#475569;font-size:12px}
+.tree-root:after,.thought:after,.branch:before,.branch:after{content:"";position:absolute;top:50%;height:2px;background:var(--wire)}
+.tree-root:after{left:calc(100% + 2px);width:12px}
+.thought:after{left:calc(100% + 1px);width:16px}
+.branch:before{left:-12px;width:12px}
+.branch:not(:only-child):after{left:-12px;top:50%;height:calc(50% + 7px);width:2px}
+.branch:last-child:not(:only-child):after{top:-6px}
+.card summary{cursor:pointer;font-weight:700}
+.branch .action{width:100%;padding:6px 2px;margin-top:7px;font-size:12px;border-radius:7px;color:#0052d9;background:#eff6ff}
+.tree-end{padding:7px 12px;background:#dcfce7;color:#166534;border-radius:8px;font-weight:700}
+.agent-help{font-size:13px;line-height:1.5}
+.agent-help .action{margin-top:6px}
+@container (max-width:360px){
+  .map-row{font-size:12px}
+  .tree-root,.thought,.leaf{padding:6px 4px}
+  .branch .action{font-size:11px}
+}
+.map-intro .tree-root,.map-intro .branch,.map-intro .leaf{animation:unfold .45s both}
+.map-intro .branch{animation-delay:.4s}
+.map-intro .branch:last-child{animation-delay:.65s}
+.map-intro .leaf{animation-delay:1s}
+@keyframes unfold{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:none}}
+.network .hub,.node{position:absolute;display:grid;justify-items:center;gap:4px;transform:translate(-50%,-50%);padding:10px;background:#e4f5ff;color:#124579;border-radius:18px;font-size:14px;min-width:26%;font-weight:700;border:2px solid white}
+.network .hub{top:50%;left:50%;background:#135dd5;color:white;min-width:0}
+.hub svg,.node svg{width:32px;height:32px}
+.n0{--y:15%;--x:50%;--delay:.1s}.n1{--y:84%;--x:22%;--delay:.35s}.n2{--y:84%;--x:78%;--delay:.6s}
+.node{top:var(--y);left:var(--x)}
+.node.safe{background:#d9fff0;color:#006754}
+.node.risk{background:#b92542;color:white}
+.network .node small{color:inherit}
+#film.fan,.network-panel{background:radial-gradient(ellipse at center,#1559aa,#092653 80%);color:white;text-align:center}
+#film.fan{width:100vw;height:100dvh;max-width:100%;max-height:100%;border:0;border-radius:0}
+#film.fan[open]{display:flex;flex-direction:column;justify-content:safe center}
+#film.fan p,.network-panel p{color:#c9eeff}
+#film.fan .network{flex-shrink:0}
+.network-panel{min-height:calc(100dvh - 235px)}
+.network-panel h2{justify-content:center}
+@media(max-width:740px){
+  #flow{gap:2px;font-size:11px;justify-content:space-between}
+  #flow:before{display:none}#flow span{flex-direction:column;gap:3px}#flow i{margin-bottom:17px}
+  #film{padding:14px}#film h2{font-size:18px}
+  .storyboard{gap:4px;font-size:13px}.tile-art{padding:8px 3px}
+  .node{font-size:12px;padding:7px;min-width:36%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.archive .tile-art,.scan-label span{visibility:hidden}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <defs>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 4H3v2q0 6 6 6M17 4h4v2q0 6-6 6M12 15v5M8 21h8"/><path d="M6 3h12v5c0 9-12 9-12 0Z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6M22 9l-6 6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5q-1.6.9-1.6 2.4M12 17h.01"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4q0-3 3-1l13 8q2 1 0 2L8 21q-3 2-3-1Z"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 4v6h-6M20.5 10A9 9 0 1 0 20 16"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5M7.5 10.5l2 2 3.5-4"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><rect x="2" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="2" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M8 12h2q2 0 2-2V7q0-2 2-2h2M8 12h2q2 0 2 2v3q0 2 2 2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4M12 2v3M12 9v5l3 1.5M20 5l-1.5 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v7q0 6-8 10-8-4-8-10V5Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3M10 10h4v4h-4Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.4 7 1-5 5 .9 7-5.9-3.2L5.9 21.4l1.1-7-5-5 7-1Z"/></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4M12 16v-5l-2-2M12 11l2-2"/></symbol>
+    <symbol id="i-test" viewBox="0 0 24 24"><path d="M8 3h8M10 3v6l-6 9q-2 3 2 3h12q4 0 2-3l-6-9V3M7 14h10"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 16h5V6h10v10h5"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h5v5h8M16 3v7h5M8 7h.01M16 18h.01"/></symbol>
+    <symbol id="i-layer" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 19V5q0-2 2-2h12v14H7a2 2 0 1 0 0 4h12M10 7h5M10 11h3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 2v6m6-6v6M5 8h14v3a7 7 0 0 1-14 0ZM12 18v4"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 14V5a2 2 0 0 1 4 0v6-2a1.8 1.8 0 0 1 3.6 0v2a1.8 1.8 0 0 1 3.6 0v1a1.5 1.5 0 0 1 3 0v4q0 6-6 6h-4q-4 0-6-4l-3-5a1.8 1.8 0 0 1 3-2Z"/></symbol>
+    <path id="straight" d="M50 0V100"/>
+    <path id="corner" d="M50 0V31Q50 50 69 50H100"/>
+    <linearGradient id="ceramic" x1="30%" x2="57%" y2="100%"><stop stop-color="white"/><stop offset=".53" stop-color="#f7feff"/><stop offset=".87" stop-color="#c5e2ff"/><stop offset="1" stop-color="#80baff"/></linearGradient>
+    <linearGradient id="ocean" x2=".55" y2="1"><stop stop-color="#67e9ff"/><stop offset=".43" stop-color="#238dff"/><stop offset=".78" stop-color="#0864ed"/><stop offset="1" stop-color="#0647c6"/></linearGradient>
+    <linearGradient id="deep" x1=".25" y1="0" x2=".8" y2="1"><stop stop-color="#225595"/><stop offset=".56" stop-color="#092856"/><stop offset="1" stop-color="#0c3770"/></linearGradient>
+    <linearGradient id="eye" x1="0" x2="0" y2="1"><stop stop-color="#c7ffff"/><stop offset=".48" stop-color="#57faff"/><stop offset="1" stop-color="#13cfff"/></linearGradient>
+    <linearGradient id="sun" x1="0" x2=".28" y2="1"><stop stop-color="#fff4a4"/><stop offset=".4" stop-color="#ffde42"/><stop offset="1" stop-color="#ff970b"/></linearGradient>
+    <linearGradient id="berry" x1=".2" x2=".73" y2="1"><stop stop-color="#ffb883"/><stop offset=".5" stop-color="#ff7657"/><stop offset="1" stop-color="#e04348"/></linearGradient>
+    <linearGradient id="jade" x1=".2" x2=".73" y2="1"><stop stop-color="#94fff4"/><stop offset=".52" stop-color="#29dfb9"/><stop offset="1" stop-color="#00a79b"/></linearGradient>
+    <linearGradient id="glass" x1="0" x2=".35" y2="1"><stop stop-color="#fcffff"/><stop offset="1" stop-color="#b6dbff"/></linearGradient>
+    <linearGradient id="shine" x2=".4" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#61f6ff"/><stop offset="1" stop-color="#0df5ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shade"><stop stop-color="#1359ab" stop-opacity=".38"/><stop offset="1" stop-color="#2167b6" stop-opacity="0"/></radialGradient>
+    <symbol id="spark" viewBox="-10 -10 20 20"><path fill="currentColor" d="M0-10Q1-1 10 0 1 1 0 10-1 1-10 0-1-1 0-10"/></symbol>
+    <symbol id="flash" viewBox="0 0 60 76"><path fill="#ea8007" d="m25 5 29 2-18 25 21 3-39 40 6-28-20-3Z"/><path stroke="#fff4b1" stroke-width="2" stroke-linejoin="round" fill="url(#sun)" d="M25 2h28L33 29h21L15 70l8-28H3Z"/></symbol>
+    <symbol id="chip-pins" viewBox="0 0 100 100">
+      <g fill="none" stroke="#769ed7" stroke-linecap="round" stroke-width="8">
+        <path id="pinsSide" d="M29 6v88M50 6v88M71 6v88"/><use href="#pinsSide" transform="rotate(90 50 50)"/>
+      </g>
+      <g stroke="#dceeff" stroke-width="4" stroke-linecap="round" transform="translate(-1 -1)">
+        <use href="#pinsSide"/><use href="#pinsSide" transform="rotate(90 50 50)"/>
+      </g>
+    </symbol>
+    <symbol id="patient" viewBox="0 0 100 100">
+      <use href="#chip-pins" width="100" height="100"/>
+      <rect x="10" y="13" width="80" height="81" rx="19" fill="#bc3854"/>
+      <rect x="10" y="9" width="80" height="79" rx="19" fill="url(#berry)" stroke="#ffd7b8" stroke-width="2"/>
+      <rect x="18" y="19" width="64" height="58" rx="15" fill="#f76953" stroke="#ffac85" stroke-width="2"/>
+      <path d="m27 37 11 5-11 5m46-10-11 5 11 5M41 62Q50 52 59 62" stroke="#68253a" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M26 54h6M68 54h6" stroke="#ffd49d" stroke-linecap="round" stroke-width="4"/>
+    </symbol>
+    <symbol id="healthy" viewBox="0 0 100 100">
+      <use href="#chip-pins" width="100" height="100"/>
+      <rect x="10" y="13" width="80" height="81" rx="19" fill="#028578"/>
+      <rect x="10" y="9" width="80" height="79" rx="19" fill="url(#jade)" stroke="#d4fff2" stroke-width="2"/>
+      <rect x="18" y="19" width="64" height="58" rx="15" fill="#35deb6" stroke="#a8ffdb" stroke-width="2"/>
+      <path d="M26 44q5-12 12 0m24 0q6-12 12 0M41 55Q50 69 59 55" stroke="#094d59" fill="none" stroke-width="5" stroke-linecap="round"/>
+      <path d="M26 53h6M68 53h6" stroke="#ffd8a8" stroke-linecap="round" stroke-width="4"/>
+    </symbol>
+    <symbol id="pilot" viewBox="0 0 330 330">
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M165 193Q250 242 309 190q-6 83-104 93l-60-50Z" fill="url(#ocean)" stroke="#095adc" stroke-width="3"/>
+        <path d="M215 238q37 12 73-12" stroke="#69dfff" fill="none" stroke-width="6"/>
+        <g transform="rotate(9 170 227)">
+          <g id="botFoot">
+            <ellipse cx="145" cy="292" rx="27" ry="34" fill="url(#halo)"/>
+            <path d="M131 281q1 19 14 32 14-19 13-32" fill="#42eaff"/>
+            <path d="M138 281l7 22 7-22" fill="#fff"/>
+            <rect x="127" y="264" width="36" height="23" rx="10" fill="#1565d9"/>
+            <rect x="122" y="247" width="46" height="33" rx="14" fill="url(#ceramic)" stroke="#5b9fed" stroke-width="2"/>
+          </g>
+          <use href="#botFoot" transform="translate(55 -2)"/>
+          <path d="M96 197Q70 208 60 179" fill="none" stroke="#0a54c8" stroke-width="22"/>
+          <g class="wave">
+            <rect x="36" y="166" width="49" height="31" rx="15" fill="url(#ocean)" transform="rotate(-22 60 182)"/>
+            <path d="M36 177Q23 170 20 146q-1-12 9-12 3 0 8 8l-1-20q0-11 11-10 9 1 10 18 4-13 13-9 10 4 4 30 13-5 15 5 2 11-14 19-19 10-39 2Z" fill="url(#ceramic)" stroke="#68a7ee" stroke-width="3"/>
+            <path d="M46 158q14-12 27-7" stroke="#9bc4ec" stroke-width="4" fill="none"/>
+          </g>
+          <path d="M114 195q-14 21 0 52 13 25 54 24 62-1 62-59l-14-23Z" fill="url(#ceramic)" stroke="#4d90ec" stroke-width="3"/>
+          <path d="M113 207q54 30 106-3" fill="none" stroke="#0452cc" stroke-width="20"/>
+          <path d="M116 210q56 28 100-3" fill="none" stroke="#53baff" stroke-width="5"/>
+          <circle cx="158" cy="238" r="24" fill="#dbefff" stroke="#8bbcff" stroke-width="2"/>
+          <circle cx="158" cy="238" r="20" fill="url(#deep)"/>
+          <use href="#flash" x="144" y="221" width="28" height="34"/>
+          <path d="M225 214q33-3 40 21" fill="none" stroke="#0754c8" stroke-width="25"/>
+          <ellipse cx="266" cy="239" rx="32" ry="29" fill="url(#ceramic)" stroke="#5595ec" stroke-width="3"/>
+          <path d="M263 226q-15-12-23 3-4 9 9 16" fill="url(#ceramic)" stroke="#a3c5f3" stroke-width="3"/>
+          <path d="M281 241q-1 8-9 13" stroke="#acd0ff" stroke-width="4" fill="none"/>
+        </g>
+        <g transform="rotate(-8 164 132)">
+          <path d="M171 75Q173 42 194 29" stroke="#1764d5" stroke-width="10" fill="none"/>
+          <circle cx="196" cy="25" r="16" fill="url(#sun)" stroke="#ec9316" stroke-width="2"/>
+          <ellipse cx="191" cy="19" rx="6" ry="4" fill="white"/>
+          <rect x="42" y="101" width="62" height="78" rx="27" fill="url(#ocean)" stroke="#247cf1" stroke-width="3"/>
+          <path d="M159 54C97 54 65 76 61 133c-3 48 25 77 100 77 65 0 109-14 110-73-2-54-41-83-112-83Z" fill="url(#ceramic)" stroke="#548fee" stroke-width="3"/>
+          <path d="M101 81q52-28 115-3" stroke="white" stroke-width="10" fill="none"/>
+          <rect x="239" y="108" width="46" height="74" rx="22" fill="url(#ocean)" stroke="#1563d2" stroke-width="3"/>
+          <ellipse cx="273" cy="145" rx="14" ry="25" fill="#074dc0"/>
+          <ellipse cx="276" cy="143" rx="9" ry="19" fill="url(#eye)"/>
+          <path d="M74 139q-1-42 44-44l68-1q47 2 48 46 0 45-42 48l-80-1q-38-3-38-48Z" fill="url(#deep)" stroke="#70acf7" stroke-width="4"/>
+          <path d="M84 131q5-27 38-27h65q27 0 36 21-73-14-139 6Z" fill="url(#shine)" opacity=".5"/>
+          <g class="blink">
+            <rect x="106" y="121" width="16" height="31" rx="8" fill="url(#eye)"/>
+            <rect x="183" y="121" width="16" height="31" rx="8" fill="url(#eye)"/>
+          </g>
+          <path d="M139 154q13 17 27 0" fill="none" stroke="#95ffff" stroke-width="6"/>
+          <g fill="#ff98a5"><ellipse cx="102" cy="159" rx="10" ry="4"/><ellipse cx="204" cy="159" rx="10" ry="4"/></g>
+          <path d="M259 174q-6 23-33 22" stroke="#1451ab" stroke-width="5" fill="none"/>
+          <rect x="207" y="189" width="25" height="12" rx="6" fill="#0c449e"/>
+        </g>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<svg class="bg-traces" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M0 146h97l58-58h149M0 174h110l59-58h42M0 630h118l84 84h93M0 652h106l88 88v160M0 716h70l52 52v132M1440 100h-72l-57 57h-117M1440 130h-65l-55 55h-42M1440 702h-106l-116 116h-183M1440 725h-95l-101 101v74"/>
+  </g>
+  <g fill="currentColor"><circle cx="304" cy="88" r="5"/><circle cx="211" cy="116" r="5"/><circle cx="295" cy="714" r="5"/><circle cx="1194" cy="157" r="5"/><circle cx="1278" cy="185" r="5"/><circle cx="1035" cy="818" r="5"/></g>
+</svg>
+<header class="appbar row">
+  <div class="row brand"><b>EA</b><span id="brandText">工程分析平台</span></div>
+  <div class="row tools">
+    <div class="record"><svg class="icon"><use href="#i-cup"/></svg>最高分 <b id="best" class="number">0</b></div>
+    <button class="tool" id="sound" aria-pressed="true"><svg class="icon"><use href="#i-volume"/></svg><span>音效开</span></button>
+    <button class="tool" id="helpButton"><svg class="icon"><use href="#i-help"/></svg>玩法</button>
+  </div>
+</header>
+<main>
+  <section class="home" id="home" aria-label="金牌 Case Owner">
+    <div class="hero">
+      <div class="intro">
+        <h1><span><b class="ea-mark">EA</b>金牌</span>Case Owner</h1>
+        <p class="story"><b>今天的 EA 工程师作战室，由你指挥！</b><br>用思维导图拆解问题，让 AI Agent 协助分析。</p>
+        <div id="difficulty" role="radiogroup" aria-labelledby="levelLabel" aria-describedby="levelInfo">
+          <span id="levelLabel">游戏难度</span>
+          <div class="levels" id="levels"></div>
+          <p id="levelInfo" aria-live="polite"></p>
+        </div>
+        <div class="row launch">
+          <button class="primary" id="start"><svg class="icon play"><use href="#i-play"/></svg>开始游戏</button>
+          <button class="outline" id="try">自由练习</button>
+        </div>
+      </div>
+      <div class="hero-art">
+        <svg class="scene" viewBox="0 0 650 540" aria-hidden="true">
+          <defs>
+            <pattern id="dies" width="67" height="67" patternUnits="userSpaceOnUse">
+              <rect x="2" y="4" width="63" height="63" rx="10" fill="#76aff2"/>
+              <rect x="2" y="1" width="63" height="62" rx="10" fill="url(#glass)" stroke="white" stroke-width="1.5"/>
+              <path d="M9 17v-6h7M50 55h6v-6" stroke="#9bcdfb" fill="none" stroke-width="2"/>
+            </pattern>
+            <path id="land" d="M-8-12h284q5 0 5 12v268q0 13-12 13H0q-12 0-12-13V0q0-12 4-12Z"/>
+            <path id="route" d="M34 235h66v-67h67v-67h68V34M167 101v134h68"/>
+          </defs>
+          <g fill="none" stroke="#fff" stroke-width="2.5">
+            <circle cx="333" cy="228" r="203" opacity=".7" stroke-dasharray="5 11"/>
+            <ellipse cx="328" cy="225" rx="284" ry="100" transform="rotate(-22 328 225)"/>
+          </g>
+          <circle cx="532" cy="189" r="8" fill="#5ec8ff"/>
+          <circle cx="84" cy="266" r="9" fill="#fff"/>
+          <ellipse cx="326" cy="440" rx="310" ry="88" fill="url(#shade)"/>
+          <g transform="translate(329 220) matrix(1 .45 -1 .45 0 0)">
+            <use href="#land" transform="translate(40 40)" fill="#004cc8" stroke="#80baff" stroke-width="4"/>
+            <use href="#land" transform="translate(34 34)" fill="url(#ocean)"/>
+            <use href="#land" transform="translate(22 22)" fill="#a5edff"/>
+            <use href="#land" transform="translate(18 18)" fill="#1567ef"/>
+            <use href="#land" transform="translate(11 11)" fill="#5da7ff"/>
+            <use href="#land" fill="#90ccff" stroke="#fff" stroke-width="4"/>
+            <rect width="268" height="268" rx="10" fill="url(#dies)"/>
+            <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <use href="#route" stroke="white" stroke-width="22"/>
+              <use href="#route" stroke="#0d78ff" stroke-width="15"/>
+              <use href="#route" class="traveler" stroke="#8bffff" stroke-width="6"/>
+            </g>
+            <circle cx="167" cy="168" r="16" fill="url(#sun)" stroke="#fff" stroke-width="4"/>
+          </g>
+          <ellipse cx="335" cy="325" rx="124" ry="30" fill="url(#shade)"/>
+          <ellipse cx="335" cy="329" rx="77" ry="19" stroke="#31d1ff" fill="none" stroke-width="4"/>
+          <ellipse cx="335" cy="329" rx="61" ry="14" fill="white" opacity=".7"/>
+          <g class="hover-bot"><use href="#pilot" x="143" y="-2" width="368" height="368"/></g>
+          <ellipse cx="116" cy="357" rx="77" ry="24" fill="url(#shade)"/>
+          <g transform="rotate(-9 109 315)">
+            <use href="#patient" x="50" y="255" width="119" height="119"/>
+            <path d="M80 238q-25 0-25-25t25-25h14q25 0 25 25t-20 25l-2 12Z" fill="#f56047" stroke="#fff" stroke-width="4"/>
+            <path stroke="white" stroke-width="7" stroke-linecap="round" d="M87 201v14m0 10v1"/>
+          </g>
+          <ellipse cx="538" cy="354" rx="77" ry="22" fill="url(#shade)"/>
+          <g class="hover-chip"><g transform="rotate(9 532 309)">
+            <use href="#healthy" x="473" y="244" width="124" height="124"/>
+            <circle cx="576" cy="242" r="28" fill="#10c69a" stroke="#fff" stroke-width="4"/>
+            <path d="m563 242 9 9 17-19" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="7" fill="none"/>
+          </g></g>
+          <g transform="translate(335 417) rotate(-5)">
+            <rect x="-104" y="-25" width="208" height="57" rx="22" fill="#043998"/>
+            <rect x="-104" y="-31" width="208" height="57" rx="22" fill="#095bdc" stroke="white" stroke-width="4"/>
+            <text x="0" y="8" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="900" font-style="italic" fill="white">EA Agent</text>
+          </g>
+          <use href="#flash" x="472" y="70" width="54" height="72" transform="rotate(12 496 120)"/>
+          <g class="sparks">
+            <use href="#spark" x="121" y="97" width="40" height="40" color="#ffbd1c"/>
+            <use href="#spark" x="140" y="149" width="16" height="16" color="#fff"/>
+            <use href="#spark" x="597" y="176" width="36" height="36" color="#fff"/>
+            <use href="#spark" x="544" y="409" width="37" height="37" color="#ffc72e"/>
+            <use href="#spark" x="83" y="426" width="24" height="24" color="#fff"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="home-steps">
+      <div class="step"><i><svg class="icon"><use href="#i-board"/></svg></i><div><h3>Case 思维导图</h3><p>拆解任务，并行派单</p></div></div>
+      <svg class="icon"><use href="#i-right"/></svg>
+      <div class="step"><i><svg class="icon"><use href="#i-find"/></svg></i><div><h3>根因侦探社</h3><p>收集证据，验证推理</p></div></div>
+      <svg class="icon"><use href="#i-right"/></svg>
+      <div class="step"><i><svg class="icon"><use href="#i-fork"/></svg></i><div><h3>EA知识库 Fanout</h3><p>复用知识，排查关联风险</p></div></div>
+    </div>
+  </section>
+  <section class="desk" id="play" hidden>
+    <header class="panel hud">
+      <h2 id="mode"></h2><span>已结案<b id="count"></b></span>
+      <span>得分<b class="number" id="points"></b></span>
+      <b class="number" id="clock" role="timer"></b>
+      <button class="tool" id="pause">暂停</button>
+    </header>
+    <nav id="flow" aria-label="疑案处理进度"></nav>
+    <div class="coach"><svg aria-hidden="true"><use href="#pilot" width="100%" height="100%"/></svg><span role="status" id="message"></span></div>
+    <div id="board"></div>
+  </section>
+  <section class="desk" id="results" hidden></section>
+</main>
+<div id="reward" role="status" hidden></div>
+<dialog id="film" aria-labelledby="feature" aria-describedby="caption">
+  <h2 id="feature"></h2>
+  <div id="frames"></div>
+  <p id="caption"></p>
+  <button id="replay" hidden>重播分发过程</button>
+  <button class="primary" id="skip">继续</button>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">金牌 Case Owner · 玩法</h2>
+  <p>顶部显示疑案处理进度。每个环节只介绍一次，每次复验通过后会显示结案结果。阅读期间不计时，点击按钮或按 Esc 继续。</p>
+  <p><b>01　调度</b>　选中 Case 再点工程师，或把卡片拖给他。专业匹配更快，三人可并行。</p>
+  <p><b>AI Agent · 每局 2 次</b>　普通 Case 派单前，赶时间或工程师忙时，可让 Agent 立即分析。人工分析后，如果不确定选哪个方案，也可以请它给建议。每次消耗 1 次，仍需自己复验。</p>
+  <p><b>02　思维导图</b>　从左到右查看 Case、思路 / 怀疑方向和执行任务。在任务卡上直接派单，疑案可并行验证。结案后可展开导图回看结果。</p>
+  <p><b>03　难度</b>　轻松模式调查时暂停计时。标准模式用图形推理，调查时继续计时，留意加急批量任务。AI Agent 能立即分析并推荐方案。挑战模式需要自己选择方案、标记证据。</p>
+  <p><b>04　EA知识库 Fanout</b>　疑案结案后，复用方案处理相似问题，并将方案分发到关联产品，验证并消除风险。</p>
+  <p>结清全部 Case 并完成 Fanout 即获胜。超期仍可结案，但失去按时奖励。各难度分别记录最高分。自由练习沿用所选难度，不限时、不计榜。</p>
+  <div class="spread"><button class="action" id="quit">结束本局</button><button class="action main" id="resume">知道了</button></div>
+</dialog>
+<div class="storage-alert" role="alert" id="alert" hidden></div>
+<script>
+'use strict';
+
+const modes={
+  easy:{easy:true,label:'轻松',description:'推理时暂停计时',limit:240,total:4,key:'ea_case_owner_easy_v1'},
+  standard:{standard:true,label:'标准',description:'加急批量任务',limit:210,total:5,key:'ea_case_owner_standard_v1'},
+  hard:{easy:false,label:'挑战',description:'多线索推理',limit:180,total:6,key:'ea_case_owner_high_score_v1'}
+};
+const $ = id => document.getElementById(id);
+$('levels').innerHTML=Object.entries(modes).map(([key,m])=>`
+  <label><input type="radio" name="difficulty" value="${key}" ${m.standard?'checked':''}>
+    <span class="level">${m.label}</span>
+  </label>`).join('');
+const mode=()=>modes[$('difficulty').querySelector('input:checked').value];
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const pick = list => list[Math.floor(Math.random()*list.length)];
+function shuffle(list) {
+  const copy = list.slice();
+  for (let i=copy.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+
+const products = ['DDR5-X-6400','LPDDR5-7500','DDR4-3200','DMJFC','LPDDR4-4266','DMJFD','DDR5-X-7200','LPDDR5-8000'];
+const cases = [
+  [
+    {
+      product:'DDR5-X-6400',level:'L1',site:'CP1',title:'ICC2 电流超规格',
+      task:'PTE · Pattern 分析',finding:'异常只出现在 P07，换机台后仍能复现。',
+      test:'对照复验',proof:'只回退 P07 的测试时序，电流就恢复正常。',
+      cause:'P07 时序过紧',other:'测试机台偏差',domain:'Testing',fix:'调整 P07 测试时序',risk:'P07',coverage:'DDR5'
+    },
+    {
+      product:'LPDDR5-7500',level:'L2',site:'FT',title:'复测率突然升高',
+      task:'FT · 工位比对',finding:'同批样品只在装有 S12 插座的工位异常。',
+      test:'交叉复测',proof:'换到别的机台后，异常跟着 S12 插座移动。',
+      cause:'插座接触不良',other:'芯片批次异常',domain:'Testing',fix:'更换 S12 测试插座',risk:'S12'
+    },
+    {
+      product:'LPDDR4-4266',level:'L2',site:'SLT',title:'高温测试频繁误报',
+      task:'SLT · 温度核查',finding:'T03 温箱显示的温度与参考温度不符。',
+      test:'校准复测',proof:'同一批芯片不变，校准温箱传感器后误报消失。',
+      cause:'温度传感器偏移',other:'芯片耐温不足',domain:'Testing',fix:'校准 T03 温箱传感器',risk:'T03'
+    }
+  ],
+  [
+    {
+      product:'DMJFC',level:'L1',site:'客户平台',title:'冷启动偶发读错',
+      task:'Customer · 平台分析',finding:'换用良品内存后，客户平台仍会读错。',
+      test:'客户验证 · Pass',proof:'不换内存，只更新 BIOS 训练参数，客户复测通过。',
+      cause:'训练参数不匹配',other:'内存颗粒损坏',domain:'System',fix:'更新 BIOS 训练参数',risk:'B16'
+    },
+    {
+      product:'DMJFD',level:'L2',site:'客户平台',title:'唤醒后无法识别模组',
+      task:'System · 唤醒分析',finding:'换模组仍失败，复位信号比供电稳定更早。',
+      test:'客户验证 · Pass',proof:'保持模组不变，延长复位等待时间后唤醒正常。',
+      cause:'复位释放过早',other:'模组焊点开路',domain:'System',fix:'延长复位等待时间',risk:'R08'
+    },
+    {
+      product:'DDR4-3200',level:'L1',site:'客户平台',title:'同一主板反复掉线',
+      task:'Customer · 换板对比',finding:'多条良品内存都在同一块板上掉线。',
+      test:'客户验证 · Pass',proof:'原内存换板即通过；原板重接松动的插槽后也通过。',
+      cause:'主板插槽松动',other:'芯片刷新失效',domain:'System',fix:'修复主板插槽连接',risk:'C05'
+    }
+  ],
+  [
+    {
+      product:'DDR4-3200',level:'L1',site:'FT',title:'封装引脚间歇开路',
+      task:'EFA · 失效定位',finding:'换板无效。异常集中在封装同一角的焊球。',
+      test:'物理复验',proof:'切片确认焊点空隙，重焊后通断测试通过。',
+      cause:'封装焊球虚焊',other:'主板布线异常',domain:'Package',fix:'修正焊球连接工艺',risk:'J09'
+    },
+    {
+      product:'DDR5-X-7200',level:'L1',site:'CP1',title:'高温刷新边界失效',
+      task:'Design · 时序分析',finding:'不同机台都失效，仿真显示刷新窗口不足。',
+      test:'设计对照验证',proof:'只加宽设计中的刷新窗口，仿真与样片均通过。',
+      cause:'刷新窗口过窄',other:'测试机台温漂',domain:'Design',fix:'修正刷新窗口设计',risk:'D21',coverage:'DDR5'
+    },
+    {
+      product:'LPDDR5-8000',level:'L2',site:'FT',title:'封装后相邻引脚短路',
+      task:'EFA · 切片分析',finding:'封装前正常，切片发现两颗焊球之间有连锡。',
+      test:'对照复验',proof:'分离两颗焊球后，原测试程序复测通过。',
+      cause:'焊球桥连',other:'测试程序误判',domain:'Package',fix:'修正焊球间距',risk:'J18'
+    }
+  ]
+];
+let game=null, screen='home', best=0;
+let audio, soundOn=true;
+
+function reportError(message) {
+  $('alert').textContent=message;
+  $('alert').hidden=false;
+}
+function showBest() { $('best').textContent=best.toLocaleString('zh-CN') }
+function updateDifficulty(){
+  const current=mode();
+  $('levelInfo').textContent=`${current.limit} 秒 · ${current.total} 个 Case · ${current.description}`;
+  best=0;
+  try {
+    const stored=Number(localStorage.getItem(current.key));
+    if(Number.isSafeInteger(stored)&&stored>=0) best=stored;
+    else reportError('本机最高分记录异常，下次破纪录时将更新。');
+  } catch { reportError('浏览器未开放本地存储，最高分只保留到关闭页面。') }
+  showBest();
+}
+$('difficulty').onchange=updateDifficulty;
+updateDifficulty();
+
+function soundLabel() {
+  $('sound').setAttribute('aria-pressed',String(soundOn));
+  $('sound').innerHTML=icon(soundOn?'volume':'muted')+`<span>音效${soundOn?'开':'关'}</span>`;
+}
+function noSound() {
+  soundOn=false;
+  soundLabel();
+  $('sound').disabled=true;
+  $('sound').title='浏览器不支持播放音效';
+}
+function enableSound() {
+  if(!soundOn)return;
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine){noSound();return}
+  try {
+    if(!audio)audio=new AudioEngine();
+    if(audio.state==='suspended')audio.resume().catch(noSound);
+  } catch { noSound() }
+}
+function chime(notes,length=.105,volume=.045) {
+  if(!soundOn||!audio)return;
+  notes.forEach((note,i)=>{
+    const start=audio.currentTime+i*length*.78;
+    const tone=audio.createOscillator(),gain=audio.createGain();
+    tone.type='sine';
+    tone.frequency.value=note;
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(volume,start+.01);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+length*1.45);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(start);
+    tone.stop(start+length*1.5);
+  });
+}
+function show(next) {
+  screen=next;
+  for(const id of ['home','play','results'])$(id).hidden=id!==next;
+  $('brandText').textContent=next==='home'?'工程分析平台':'金牌 Case Owner';
+  window.scrollTo(0,0);
+}
+
+const team=[
+  ['👩🏻‍💻','测试工程师','Pattern · 工位 · 温度'],
+  ['🧑🏻‍💻','系统工程师','平台 · 时序 · 仿真'],
+  ['👨🏻‍🔬','失效工程师','封装 · 切片 · 定位']
+];
+const mysteries={
+  S12:['消失的良率','复测率从 2% 跳到 15%，异常只在部分工位出现。','测试机台偏差','交换正常和异常工位的插座','所有工位使用相同版本的测试程序。','S12 插座'],
+  P07:['深夜的异常电流','新测试方案上线后，部分芯片的待机电流突然超标。','芯片漏电','只回退 P07 的测试时序','新旧方案使用同一批芯片。','P07 测试方案'],
+  T03:['高温房的谜团','一批芯片在高温房接连报警，回到常温却全部通过。','测试程序出错','校准温箱后原样复测','各温箱的程序版本相同。','T03 温箱']
+};
+function createCase(item,special=false,repeat=false){
+  const role={Testing:0,System:1,Design:1,Package:2}[item.domain];
+  const roles=special?[role,1]:[role];
+  return {
+    ...item,special,repeat,id:game.jobs.length+1,
+    due:game.time+(item.batch?30:({L1:45,L2:70,L3:95}[item.level])*(game.easy?2:1)),
+    tasks:roles.map((role,i)=>({role,name:i?'系统对照分析':item.task,done:false,batch:item.batch})),
+    fixes:shuffle([item.fix,item.domain==='Testing'?'更换测试机台':'更换测试程序']),
+    status:'waiting',error:''
+  };
+}
+function add(item,special,repeat){
+  game.jobs.push(createCase(item,special,repeat));
+  if(!game.selected)game.selected=game.jobs.length;
+}
+function start(practice){
+  enableSound();
+  $('board').replaceChildren();
+  const mystery=pick(cases[0]);
+  const [title,story,third,experiment,extra,riskName]=mysteries[mystery.risk];
+  const systems=shuffle(cases[1]);
+  const physical=shuffle(cases[2].filter(c=>c.domain==='Package'));
+  game={
+    ...mode(),practice,score:0,time:0,last:performance.now(),jobs:[],selected:1,agents:2,agentSeconds:0,
+    seen:new Set(),network:false,
+    reused:0,saved:0,onTime:0,fan:'locked',investigating:false,
+    later:mode().easy?[]:mode().standard?[{...systems[1],batch:true,level:'L1'}]:[physical[1],systems[1]],title,story,riskName,
+    bad:pick([0,1]),part:{S12:'插座',P07:'时序卡',T03:'温度计'}[mystery.risk],
+    swapped:false,combo:0,lastClose:-Infinity,
+    suspects:shuffle([mystery.cause,mystery.other,third]),
+    clues:shuffle([
+      {name:mystery.task,text:mystery.finding,key:true},
+      {name:experiment,text:mystery.proof,key:true},
+      {name:'查阅生产记录',text:extra},
+      {name:'扩大抽样',text:'增加样本后，异常比例基本不变，仍无法区分原因。'}
+    ]),energy:3,errors:0
+  };
+  add({...systems[0],level:'L1'});
+  add({...mystery,level:'L2'},true);
+  add({...physical[0],level:'L3'});
+  show('play');
+  film('inbox','Case 管理与任务协同',
+    '沿思维导图向右查看并分派任务。赶时间、工程师正忙，或不确定复验方案时，可以请 AI Agent 帮忙。每局可用 2 次。',
+    sequence(art('layer','接收 Case'),art('board','分派任务'),art('wave','汇总分析')));
+  render(game.easy?'已选中第一单。点击系统工程师派单，或让 AI Agent 立即完成分析。':game.standard?'先安排 L1。AI Agent 可用两次，稍后还有一单加急批量分析。':'选中 Case，点击工程师派单。优先处理 L1，空闲队友可以并行调查疑案。');
+  chime([523,659,784]);
+}
+const selected=()=>game.jobs.find(j=>j.id===game.selected);
+const mysteryJob=()=>game.jobs.find(j=>j.special);
+const closed=()=>game.jobs.filter(j=>j.status==='closed').length;
+const busy=i=>game.jobs.flatMap(j=>j.tasks).find(t=>t.worker===i&&!t.done);
+function duration(task,i){
+  const match=task.role===i;
+  if(task.batch)return match?20:26;
+  if(game.standard)return match?6:12;
+  return game.easy?(match?3:6):(match?7:15);
+}
+const badge=i=>game.easy||game.standard?`<span class="role r${i}">${icon(['wave','board','layer'][i])}${['测试','系统','失效'][i]}</span>`:'';
+const art=(symbol,label)=>`<div class="tile-art">${icon(symbol)}${label}</div>`;
+const sequence=(...tiles)=>`<div class="storyboard">${tiles.join(icon('right'))}</div>`;
+function film(kind,title,caption,frames){
+  if(game.seen.has(kind))return;
+  game.seen.add(kind);
+  const heading=kind==='archive'||kind==='correct'?title:'EA · '+title;
+  const next=kind==='fan'?'查看验证结果':kind==='correct'?'开始复验':'继续';
+  showDialog(kind,heading,caption,frames,next);
+}
+function showDialog(kind,title,caption,frames,next){
+  const dialog=$('film');
+  dialog.className=kind;
+  $('feature').textContent=title;
+  $('caption').textContent=caption;
+  $('frames').innerHTML=frames;
+  $('replay').hidden=kind!=='fan';
+  $('skip').textContent=next;
+  dialog.showModal();
+  progress();
+}
+function skipFilm(){
+  const passed=$('film').classList.contains('passed');
+  $('film').close();
+  game.last=performance.now();
+  game.hintAt=game.last+10000;
+  if(passed&&game.fan==='pending'){
+    const j=mysteryJob();
+    film('archive','EA知识库 Fanout',`EA 将根因、分析过程和解决方案存入知识库。相似 Case 可复用「${j.fix}」，也可通过 Fanout 将方案分发给关联产品，验证同类风险。`,
+      `<div class="storyboard">${art('find','根因')}${art('board','解题路径')}${art('check','解决方案')}
+       <b class="gold-book">${icon('book')}知识库 +1</b></div>`);
+    game.fan='available';
+    render('方案已入库，可以复用方案并发起 Fanout。');
+    return;
+  }else if($('film').classList.contains('correct')){
+    game.investigating=false;
+    check(mysteryJob());
+  }else if(game.fan==='testing'){
+    game.fan='review';
+    game.network=true;
+    render('发现 1 款异常产品。点击红色产品，应用已验证的方案。');
+    window.scrollTo(0,0);
+  }
+  progress();
+  tick();
+  if(passed&&screen==='play'&&!game.network&&!game.investigating&&!$('film').open)introduceMap(selected());
+  if(document.hidden&&screen==='play'&&!$('guide').open)help();
+}
+$('skip').onclick=skipFilm;
+$('replay').onclick=()=>{$('frames').innerHTML=fanMap('testing')};
+$('film').oncancel=e=>{e.preventDefault();skipFilm()};
+function progress(){
+  const m=mysteryJob();
+  const kind=$('film').open?$('film').className:'';
+  let step=1;
+  if(kind==='inbox'&&game.time===0)step=0;
+  else if(m.status==='ready')step=2;
+  else if(m.status==='checking'||game.fan==='pending')step=3;
+  else if(kind==='archive')step=4;
+  else if(game.fan!=='locked')step=game.fan==='fixed'?6:5;
+  const labels=['Case 接入','思维导图','根因定位','验证结案','知识库','Fanout'];
+  $('flow').innerHTML=labels.map((name,i)=>{
+    const state=i<step?'past':i===step?'now':'';
+    return `${i?`<i class="${i<step?'past':i===step?'moving':''}"></i>`:''}
+      <span class="${state}" ${i===step?'aria-current="step"':''}><b>${i<step?'✓':i+1}</b>${name}</span>`;
+  }).join('');
+}
+function fanMap(state){
+  const scanning=state==='testing';
+  return `<div class="network">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50V15 M50 50L22 84 M50 50L78 84"/></svg>
+    <div class="hub">${icon('chip')}${mysteryJob().product}<small>已验证方案</small></div>
+    ${game.targets.map((p,i)=>{
+      const risk=i===game.affected;
+      const result=risk?'发现同类风险':'验证正常';
+      if(scanning)return `<span aria-hidden="true" class="packet n${i}">方案</span>
+        <div class="node n${i} ${risk?'risk':'safe'}">${icon('chip')}${p}
+        <small class="scan-label"><span>接收并验证</span><b>${result}</b></small></div>`;
+      return risk?`<button class="node n${i} risk" data-action="fix">${icon('bolt')}${p}<small>异常 · 点击应用方案</small></button>`:
+        `<div class="node n${i} safe">${icon('check')}${p}<small>${result}</small></div>`;
+    }).join('')}</div>`;
+}
+function fanReview(){
+  return `<section class="network-panel panel"><h2>${icon('fork')}Fanout · 关联产品排查</h2>
+    <p>${mysteryJob().fix}　→　3 款关联产品</p>${fanMap('review')}${button('desk','返回调度')}</section>`;
+}
+let rewardTimer;
+function reward(label){
+  clearTimeout(rewardTimer);
+  $('reward').textContent=label;
+  $('reward').hidden=false;
+  rewardTimer=setTimeout(()=>$('reward').hidden=true,1350);
+}
+const number=j=>'#'+String(j.id).padStart(2,'0');
+const button=(action,label,value='',style='',disabled=false)=>
+  `<button class="action ${style}" data-action="${action}" data-value="${value}" ${disabled?'disabled':''}>${label}</button>`;
+function nextTask(j,i){
+  const pending=j.tasks.filter(t=>!t.done&&t.worker===undefined);
+  return pending.find(t=>t.role===i)||pending[0];
+}
+function statusText(j){
+  if(j.status==='ready')return j.special?'进入侦探社':'待复验';
+  if(j.status==='checking')return '复验中';
+  if(nextTask(j))return j.tasks.length>1?'待协作':'待派单';
+  return '分析中';
+}
+function queueCard(j){
+  return `<button class="card ${j===selected()?'selected':''}" data-action="select" data-value="${j.id}" draggable="${!!nextTask(j)}">
+    <span class="spread"><span class="tag ${j.level}">${j.level} · ${number(j)}</span>
+    <span data-due="${j.id}"></span></span>
+    <strong>${j.batch?'加急批量 · ':''}${j.title}</strong>${j.tasks.filter(t=>!t.done&&t.worker===undefined).map(t=>badge(t.role)).join('')}
+    <span class="spread"><small>${j.product}</small>
+    <span class="tag ${j.special?'purple':j.status==='ready'?'good':''}">${statusText(j)}</span></span></button>`;
+}
+function workerCard(j,i){
+  const [face,name,skill]=team[i], active=busy(i), task=j&&nextTask(j,i);
+  const owner=active&&game.jobs.find(job=>job.tasks.includes(active));
+  const match=game.easy&&!active&&task?.role===i;
+  return `<button class="card worker" data-action="assign" data-value="${i}" ${active?'disabled':''}>
+    <span class="face">${face}</span><div><b>${game.easy||game.standard?badge(i)+'工程师':name}</b><br><small>${skill}</small>
+    ${active?`<div>${number(owner)} · ${active.name}</div><progress data-worker="${i}" max="${active.cost}"></progress>`:
+    `<div><span class="tag ${match?'good':''}">${task?`${match?'推荐派单':'派单'} · ${duration(task,i)} 秒`:'空闲'}</span></div>`}</div></button>`;
+}
+function mindMap(j,preview=false){
+  const directions={
+    S12:['插座接触异常？','机台或批次异常？'],
+    P07:['测试时序异常？','机台或芯片异常？'],
+    T03:['温箱测温不准？','芯片或程序异常？'],
+    B16:['冷启动时的平台配置是否异常？'],
+    R08:['唤醒时的供电与复位顺序是否正常？'],
+    C05:['掉线是否与主板连接有关？'],
+    J09:['封装引脚的连接是否可靠？'],
+    D21:['高温下刷新时序是否正常？'],
+    J18:['相邻引脚之间是否存在异常连接？']
+  }[j.risk];
+  const archived=j.status==='closed';
+  return `<div class="tree" aria-label="Case 思维导图">
+    <div class="map-scroll"><div class="map-row">
+    <b class="tree-root"><span class="node-label">Case ${number(j)}</span>${j.title}</b>
+    <div class="branches">${j.tasks.map((t,i)=>{
+      let status='待派单';
+      if(archived)status=i?'已排除':'根因已确认';
+      else if(j.status==='checking')status='复验中';
+      else if(t.done)status='✓ 已完成';
+      else if(t.worker!==undefined)status='分析中';
+      const owner=j.source||(t.worker!==undefined?team[t.worker][1]:'');
+      const canAssign=!preview&&!t.done&&t.worker===undefined;
+      return `<div class="branch">
+        <div class="thought"><span class="node-label">思路 / 怀疑方向</span><b>${directions[i]}</b></div>
+        <div class="leaf"><span class="node-label">执行任务</span><b>${t.name}</b><small>${owner?owner+' · ':''}${status}</small>
+        ${canAssign?button('branch',busy(t.role)?'工程师忙碌':'派给'+team[t.role][1],i,'',!!busy(t.role)):''}</div></div>`;
+    }).join('')}</div></div></div>
+    ${archived?`<p>${j.finding}</p><div class="tree-end">${j.cause} → ${j.fix}</div><p>${j.proof}</p>`:''}
+  </div>`;
+}
+function introduceMap(j){
+  if(j?.special)film('map-intro','思维导图 · 拆解问题','EA 将 Case 拆成不同的怀疑方向，每条分支都有对应的验证任务。可以在图上派单，也可以从下方选择其他工程师。两条分支完成后，再对照证据定位根因。',mindMap(j,true));
+}
+function agentHelp(j){
+  if(!game.agents)return '<p class="agent-help">本局 AI Agent 次数已用完。</p>';
+  const advice=j.status==='ready';
+  const seconds=duration(j.tasks[0],j.tasks[0].role);
+  const text=advice?'拿不准复验方案？可以请 AI Agent 根据分析结果给出建议。':
+    `赶时间或工程师正忙？AI Agent 可立即分析并推荐方案，省去 ${seconds} 秒人工分析。`;
+  return `<div class="agent-help"><p>${text}</p>
+    ${button(advice?'advice':'agent',icon('bolt')+`AI Agent ${advice?'推荐方案':'立即分析'} · 剩 ${game.agents} 次`,'','wide')}</div>`;
+}
+function details(j){
+  if(!j)return '<h3>当前任务已清空</h3><p>请查看知识库与 Fanout 进度。</p>';
+  let controls='';
+  if(j.status==='waiting'){
+    if(nextTask(j)){
+      if(j.repeat)controls+=button('reuse',icon('book')+'复用疑案方案 · 立即进入复验','','main wide');
+      if(!j.special&&(!j.repeat||!game.easy))controls+=agentHelp(j);
+      if(j.special){
+        const pending=j.tasks.filter(t=>t.worker===undefined);
+        controls+=pending.length===2
+          ?'<p>分支可并行派单，也可在下方选择工程师。</p>'
+          :`<p>还需派出「${pending[0].name}」，请点击下方空闲的工程师。</p>`;
+      }
+    }else controls='<p>分析中，可以切换 Case 继续派单。</p>';
+  }else if(j.status==='ready'&&j.special){
+    controls=button('investigate',icon('find')+'进入根因侦探社','','main wide');
+  }else if(j.status==='ready'&&(game.easy||game.standard&&j.source)){
+    controls=(j.source?`<p>${j.source}建议：${j.fix}</p>`:'')+button('verify',icon('check')+'一键复验并结案',j.fixes.indexOf(j.fix),'main wide');
+  }else if(j.status==='ready'){
+    const advice=j.advice||j.source==='AI Agent'?`<p><b>AI Agent 建议：${j.fix}</b></p>`:agentHelp(j);
+    controls=`<div class="note">${j.finding}</div>${advice}<h3>选择方案并复验</h3>
+      ${j.fixes.map((fix,i)=>button('verify',fix,i,'wide')).join('')}<p class="feedback">${j.error}</p>`;
+  }else controls=`<div class="note">${j.fix} · 复验中</div>`;
+  return `<h3>思维导图${j.special?' · '+game.title:''}</h3><small>${j.product}　/　${j.site}</small>
+    ${j.batch?'<div class="note">加急批量分析 · 人工需 20～26 秒</div>':''}
+    ${j.repeat?'<div class="note">历史命中：与刚刚破获的疑案有相同异常特征。</div>':''}
+    ${mindMap(j)}${controls}`;
+}
+function library(){
+  const m=mysteryJob();
+  if(game.fan==='locked'||game.fan==='pending')return '<p>侦破紫色疑案，解锁历史方案与 Fanout。</p>';
+  let controls='';
+  if(game.fan==='available')controls=button('fan','发起 Fanout 验证 · 3 款产品','','main wide');
+  if(game.fan==='testing')controls='<p>3 款产品正在并行复验…</p>';
+  if(game.fan==='review'||game.fan==='fixed'){
+    controls=game.targets.map((p,i)=>`<div class="spread">${p}
+      ${game.fan==='fixed'||i!==game.affected?`<span class="tag good">${i===game.affected?'修复通过':'正常'}</span>`:
+      button('fix','异常 · 应用方案')}</div>`).join('');
+  }
+  return `<div class="note folder">${m.cause} → ${m.fix}</div>
+    <p>共用${game.riskName}的关联产品</p>${controls}`;
+}
+function closedMaps(){
+  return game.jobs.filter(j=>j.status==='closed').map(j=>`
+    <details class="card" data-map="${j.id}" ${j.mapOpen?'open':''}>
+      <summary>${number(j)} ${j.title} · 思维导图</summary>
+      <small>${j.product}　/　${j.site}</small>${mindMap(j)}
+    </details>`).join('');
+}
+function desk(){
+  const j=selected();
+  return `<div class="columns">
+    <section class="panel"><h2>${icon('layer')}Case 队列</h2>
+      ${game.jobs.filter(job=>job.status!=='closed').map(queueCard).join('')||'<p>全部结案</p>'}
+    </section>
+    <section class="panel"><h2>${icon('board')}任务调度</h2>${details(j)}
+      <h3>工程师协作区</h3>${team.map((_,i)=>workerCard(j,i)).join('')}
+    </section>
+    <section class="panel"><h2>${icon('book')}EA知识库 Fanout</h2>${library()}
+      <h3>结案记录</h3>${closedMaps()||'<small>暂无结案</small>'}
+    </section></div>`;
+}
+function lab(){
+  const {bad,part,swapped}=game;
+  function tray(after){
+    const changed=after&&swapped;
+    const row=i=>{
+      const unit=changed?1-i:i;
+      const failed=unit===bad;
+      return `<div class="rack">
+        <b>${i?'B':'A'}</b><span class="part ${i?'alt':''}">${i?'▲':'●'} ${i+1}</span>
+        <span class="part ${unit?'alt':''}" ${!after&&!swapped?`draggable="true" data-unit="${i}"`:''}>${unit?'◆ Y':'★ X'}</span>
+        <span class="${failed?'late':'good'}">${failed?'✕ 异常':'✓ 正常'}</span></div>`;
+    };
+    return `<div class="tray"><b>${after?'交换后':'交换前'}</b>
+      <div class="rack"><small>工位</small><small>芯片</small><small>${part}</small><small>结果</small></div>
+      ${after&&!swapped?'<p>交换后查看新结果</p>':row(0)+row(1)}</div>`;
+  }
+  return `<div class="investigation"><section class="panel">
+    <div class="spread"><h2>${icon('find')}${game.title}</h2>${button('back','返回调度')}</div>
+    <h3>01　工位和芯片不动，只交换两个${part}</h3>
+    <div class="lab">${tray(false)}${tray(true)}</div>
+    <div class="actions">${button('swap',swapped?'重新观察':`⇄ 交换${part}`,'',swapped?'':'main')}
+      ${button('hint',icon('light')+'推理提示 · 不消耗 Agent 次数')}</div>
+    ${swapped?`<h3>02　两次异常中，哪个图案始终在异常那一行？</h3>
+      <p>点选它，验证你的判断。</p><div class="actions">
+      ${['● 芯片 1','▲ 芯片 2',`★ ${part} X`,`◆ ${part} Y`].map((name,i)=>button('identify',name,i)).join('')}</div>`
+      :`<p>可以把 ★ 拖到 ◆ 上，也可以点击交换按钮。</p>`}
+    </section></div>`;
+}
+function investigation(){
+  if(game.easy||game.standard)return lab();
+  return `<div class="investigation"><section class="panel">
+    <div class="spread"><h2>${icon('find')}${game.title}</h2>${button('back','返回调度')}</div>
+    <p>${game.story}</p>
+    <h3>01　选择调查方向　<span class="tag purple">行动力 ${game.energy}</span></h3>
+    <p>点击调查消耗 1 点，再点已获得的证据进行标记。找出能定位异常、验证根因的两条证据。</p>
+    <div class="clues">${game.clues.map((c,i)=>`<button class="card ${c.mark?'selected':c.open?'found':''}" data-action="clue" data-value="${i}">
+      <b>${c.mark?'✓ ':''}${c.name}</b>${c.open?c.text:'调查 · 1 点'}</button>`).join('')}</div>
+    ${!game.energy&&game.clues.some(c=>!c.open)?button('energy','追加 1 点行动力（少得 30 分）'):''}
+    <h3>02　锁定根因</h3><div class="actions">${game.suspects.map((s,i)=>button('suspect',s,i,game.guess===s?'selected':'')).join('')}</div>
+    <h3>03　提交证据并验证方案</h3>
+    <div class="spread"><span>已标记 ${game.clues.filter(c=>c.mark).length} / 2 条证据</span>
+    ${button('solve','提交推理','','main')}</div></section></div>`;
+}
+function updateScore(){
+  $('points').textContent=game.score;
+  $('count').textContent=closed()+' / '+game.total;
+}
+function hint(){
+  const j=selected();
+  if(game.network)return '点击红色产品，应用方案并复验。';
+  if(game.investigating){
+    if(!game.swapped)return `点击交换${game.part}，观察右边的变化。`;
+    return '对比两个 ✕ 所在行，找出两次都出现的图案。';
+  }
+  if(j?.status==='ready')return j.special?'点击「进入根因侦探社」，调查期间不计时。':'点击「一键复验并结案」。';
+  if(j&&nextTask(j)){
+    if(j.repeat)return '点击「复用疑案方案」，免去重复分析。';
+    if(!j.special&&game.agents&&busy(nextTask(j).role))return '推荐工程师正忙。可以让 AI Agent 立即分析，或选择其他工程师。';
+    if(team.some((_,i)=>!busy(i)&&nextTask(j,i).role===i))return '选择与任务图标一致的工程师，可以加快分析。';
+    return '推荐工程师正忙。可以等他空闲，或交给其他空闲队友。';
+  }
+  const other=game.jobs.find(job=>job.status==='ready'||nextTask(job));
+  if(other)return `点击队列里的 ${number(other)}，继续处理。`;
+  if(game.fan==='available')return '点击知识库里的「发起 Fanout 验证」。';
+  if(game.fan==='review')return '点击异常产品旁的「应用方案」，完成排查。';
+  return '团队正在处理，稍等几秒即可。';
+}
+function render(message){
+  if(message)$('message').textContent=message;
+  game.hintAt=performance.now()+10000;
+  $('mode').innerHTML=game.network?icon('fork')+'Fanout':game.investigating?icon('find')+'根因侦探社':icon('board')+game.label+' · 工程师作战室';
+  progress();
+  updateScore();
+  const queue=$('board').querySelector('.columns>section');
+  $('board').querySelectorAll('[data-map]').forEach(el=>game.jobs[Number(el.dataset.map)-1].mapOpen=el.open);
+  const scroll=queue?.scrollTop||0, left=queue?.scrollLeft||0;
+  $('board').innerHTML=game.network?fanReview():game.investigating?investigation():desk();
+  const newQueue=$('board').querySelector('.columns>section');
+  if(newQueue){
+    newQueue.scrollTop=scroll;
+    newQueue.scrollLeft=left;
+    const card=newQueue.querySelector('.selected');
+    if(card&&newQueue.scrollWidth>newQueue.clientWidth)newQueue.scrollLeft=card.offsetLeft-newQueue.offsetLeft-8;
+  }
+  updateClock();
+}
+function updateClock(){
+  const s=Math.ceil(game.limit-game.time);
+  const clock=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  $('clock').textContent=game.practice?'自由练习':game.easy&&game.investigating?'已暂停 '+clock:clock;
+  document.querySelectorAll('[data-due]').forEach(el=>{
+    const left=Math.ceil(game.jobs[Number(el.dataset.due)-1].due-game.time);
+    el.className='tag '+(left<=10&&!game.practice?'late':'');
+    el.textContent=game.practice?'不限时':left>0?left+' 秒':'已超期';
+  });
+  document.querySelectorAll('[data-worker]').forEach(el=>{
+    const t=busy(Number(el.dataset.worker));
+    el.value=t.cost-(t.end-game.time);
+  });
+}
+function assign(j,i){
+  const task=j&&nextTask(j,i);
+  if(!task)return render('请选择仍有待派任务的 Case。');
+  if(busy(i))return render('工程师正在分析，请选择空闲队友。');
+  const cost=duration(task,i);
+  Object.assign(task,{worker:i,cost,end:game.time+cost});
+  if(j.special&&j.tasks.every(t=>!t.done&&t.worker!==undefined))reward('双线协作！');
+  else if(task.role===i)reward('完美匹配！');
+  chime([440,660]);
+  render(`${number(j)} 已交给${team[i][1]}，预计 ${cost} 秒完成。${nextTask(j)?'还有一项任务可以并行派出。':'继续调度其他 Case 吧。'}`);
+}
+function closeJob(j){
+  j.status='closed';
+  const timely=game.practice||j.end<=j.due;
+  if(timely)game.onTime++;
+  const points=(j.special?Math.max(100,350-game.errors*30):100)+(timely?50:0);
+  game.combo=j.end-game.lastClose<=12?game.combo+1:1;
+  game.lastClose=j.end;
+  game.score+=points;
+  if(j.special){
+    game.fan='pending';
+    const [product,...targets]=shuffle(products.filter(p=>!game.jobs.some(job=>job.product===p)).concat(['DDR5-Pro','LPDDR5-S','DDR4-Lite']));
+    game.targets=targets.slice(0,3);
+    game.affected=Math.floor(Math.random()*3);
+    add({...cases[0].find(c=>c.risk===j.risk),product,level:'L1'},false,true);
+    game.selected=game.jobs.length;
+  }else if(selected()===j){
+    game.selected=game.jobs.find(job=>job.status==='ready')?.id||game.jobs.find(job=>job.status!=='closed')?.id;
+  }
+  return `<div class="answer">Case ${number(j)} · ${j.title}<small>${j.product} · ${j.proof}</small>
+    <small>已结案　${game.combo>1?`COMBO ×${game.combo}　`:''}+${points} 分</small></div>`;
+}
+function tick(){
+  if(screen!=='play'||$('guide').open||$('film').open)return;
+  const now=performance.now();
+  if(game.easy&&now>=game.hintAt){
+    $('message').textContent=hint();
+    game.hintAt=Infinity;
+  }
+  if(!game.easy||!game.investigating)game.time+=(now-game.last)/1000;
+  game.last=now;
+  if(!game.practice)game.time=Math.min(game.time,game.limit);
+  const notes=[],receipts=[];
+  for(const j of game.jobs){
+    if(j.status==='waiting'){
+      const completed=j.tasks.filter(t=>!t.done&&t.end<=game.time);
+      for(const t of completed)t.done=true;
+      if(j.tasks.every(t=>t.done)){
+        j.status='ready';
+        notes.push(`${number(j)} ${statusText(j)}`);
+      }else if(completed.length){
+        const pending=nextTask(j);
+        notes.push(`${number(j)} ${completed[0].name}已完成。${pending?`请继续派出「${pending.name}」。`:'另一项任务仍在分析中。'}`);
+      }
+    }else if(j.status==='checking'&&j.end<=game.time){
+      receipts.push(closeJob(j));
+      notes.push(`${number(j)} 复验通过，已结案。`);
+    }
+  }
+  const batchDue=game.standard&&!game.investigating&&!game.network&&(game.time>=15||closed()>=1);
+  while(game.later.length&&(game.standard?batchDue:game.time>=(game.later.length===2?10:22)||closed()>=4-game.later.length)){
+    add(game.later.shift());
+    if(!game.investigating&&!game.network){
+      notes.push(game.standard&&!game.practice?'加急批量 Case 已到达，30 秒内结案可获得按时奖励。':'新 Case 已到达。');
+    }
+  }
+  if(receipts.length){
+    const archive=game.fan==='pending';
+    const won=closed()===game.total&&game.fan==='fixed';
+    const next=archive?'进入 EA知识库 Fanout':won?'查看战报':'继续';
+    const message=archive?'疑案已解决，接下来将方案存入知识库，排查关联产品。':
+      won?'全部 Case 已结案，关联风险已排查完成。':`本局已结案 ${closed()} / ${game.total} 个 Case。`;
+    showDialog('passed','✓ 复验通过！',message,receipts.join(''),next);
+    chime([523,659,784,1047]);
+  }else{
+    if(closed()===game.total&&game.fan==='fixed')return finish(true);
+    if(!game.practice&&game.time>=game.limit)return finish(false);
+  }
+  if(notes.length&&!game.investigating){
+    render(notes.join(' '));
+    if(!game.network&&!$('film').open)introduceMap(selected());
+  }
+  else{
+    if(notes.length)updateScore();
+    updateClock();
+  }
+}
+setInterval(tick,200);
+function correctAnswer(j){
+  const graphical=game.easy||game.standard;
+  const answer=graphical?(game.bad?`◆ ${game.part} Y`:`★ ${game.part} X`):j.cause;
+  const reason=graphical
+    ?`交换前后，异常从工位 ${game.bad?'B 移到 A':'A 移到 B'}，始终跟着你选的部件。`
+    :`${j.finding}${j.proof}`;
+  film('correct','✓ 回答正确！',`${reason}接下来将${j.fix}，复验问题是否解决。`,
+    `<div class="answer">你的答案：${answer}</div>${graphical?`<b>根因：${j.cause}</b>`:''}`);
+  chime([523,659,784]);
+}
+function check(j){
+  if(!j.special)film('verify','验证与结案','找到原因后，EA 用复验结果确认方案是否有效。异常消失才能结案；如果仍有异常，就要重新分析或调整方案。',
+    sequence(art('board','应用方案'),art('test','复验结果'),art('check','通过后结案')));
+  j.status='checking';
+  j.end=game.time+2;
+  render(`${j.fix}，正在复验…`);
+}
+function act(action,i){
+  const j=selected();
+  switch(action){
+    case 'select':
+      game.selected=i;
+      introduceMap(selected());
+      return render(`${number(selected())} · ${statusText(selected())}`);
+    case 'branch':return assign(j,j.tasks[i].role);
+    case 'assign':return assign(j,i);
+    case 'advice':
+      game.agents--;
+      j.advice=true;
+      chime([659,988]);
+      return render(`AI Agent 建议：${j.fix}。请自行选择方案并复验。`);
+    case 'agent':
+    case 'reuse':
+      if(action==='agent'){
+        game.agents--;
+        game.agentSeconds+=duration(j.tasks[0],j.tasks[0].role);
+        j.source='AI Agent';
+      }
+      else {
+        j.source='知识库';
+        game.reused++;game.saved+=duration(j.tasks[0],j.tasks[0].role);game.score+=80;
+        reward('经验复用！ +80');
+      }
+      j.tasks[0].done=true;
+      j.status='ready';
+      chime([659,988]);
+      return render((action==='agent'?`AI Agent 已完成分析，节省 ${duration(j.tasks[0],j.tasks[0].role)} 秒人工分析。`:`已复用疑案结论，省去 ${game.saved} 秒分析。`)+(game.easy||game.standard?'请点击一键复验。':'请选择复验方案。'));
+    case 'verify':
+      if(j.fixes[i]===j.fix)return check(j);
+      j.error='复验未通过，原异常仍存在。请结合分析结果重新选择。';
+      game.score=Math.max(0,game.score-20);
+      return render('复验失败，扣 20 分（最低 0 分）。'+(game.agents&&!j.advice&&j.source!=='AI Agent'?'拿不准时可以请 AI Agent 推荐方案。':''));
+    case 'investigate':
+      film('detect','解题路径与根因定位','EA 把各项分析结果串成一条解题路径。'+(game.easy||game.standard?`交换两个${game.part}，对比前后的异常，判断问题跟着什么移动。`:'调查不同线索，选出两条能证明根因的关键证据。'),
+        sequence(art('book',game.title),art('test','对照验证'),art('find','定位根因')));
+      game.investigating=true;
+      window.scrollTo(0,0);
+      return render(game.easy||game.standard?hint():'先定位异常，再做只改变一个因素的对照实验。');
+    case 'swap':
+      game.swapped=!game.swapped;
+      chime([440,660]);
+      return render(hint());
+    case 'hint':
+      return render(game.swapped?'只看两次结果为 ✕ 的那一行，比较芯片和部件的图案。':'只交换部件，工位和芯片保持不变，看看异常的位置会不会变。');
+    case 'identify':
+      if(i!==game.bad+2){
+        return render('这个图案没有同时出现在两次异常中。再比较一下两行的图案。');
+      }
+      return correctAnswer(j);
+    case 'back':
+      game.investigating=false;
+      return render('线索已保留，随时可以继续调查。');
+    case 'clue':{
+      const clue=game.clues[i];
+      if(!clue.open){
+        if(!game.energy)return render('行动力不足，可以追加行动力。');
+        game.energy--;clue.open=true;
+      }else{
+        if(!clue.mark&&game.clues.filter(c=>c.mark).length===2)return render('已标记两条，请先取消其中一条。');
+        clue.mark=!clue.mark;
+      }
+      return render('再次点击证据可标记或取消标记。');
+    }
+    case 'energy':game.energy++;game.errors++;return render('已追加行动力，破案奖励减少 30 分。');
+    case 'suspect':game.guess=game.suspects[i];return render(`当前假设：${game.guess}`);
+    case 'solve':{
+      const marked=game.clues.filter(c=>c.mark);
+      if(marked.length!==2||!game.guess)return render('请标记两条关键证据并选择根因。');
+      if(!marked.every(c=>c.key)||game.guess!==j.cause){
+        game.errors++;
+        return render('证据与假设不符。找出异常跟随哪个因素变化，再试一次。破案奖励减少 30 分，最低 100 分。');
+      }
+      return correctAnswer(j);
+    }
+    case 'fan':
+      game.fan='testing';
+      film('fan','Fanout · 从一个 Case 到三款产品',`EA 从知识库提取「${mysteryJob().fix}」，分发给共用${game.riskName}的 3 款产品。各产品独立验证，只对发现同类风险的产品应用方案。`,fanMap('testing'));
+      return render('Fanout 已发起，关联产品正在验证。');
+    case 'desk':
+      game.network=false;
+      return render('关联风险尚未处理，可随时在知识库应用方案。');
+    case 'fix':
+      game.network=false;
+      game.fan='fixed';game.score+=180;
+      reward('举一反三！ +180');
+      return render('已应用方案，异常产品复验通过。关联风险排查完成！');
+  }
+}
+$('board').onclick=e=>{
+  const b=e.target.closest('[data-action]');
+  if(!b)return;
+  tick();
+  if(screen==='play'&&!$('film').open&&b.isConnected)act(b.dataset.action,Number(b.dataset.value));
+};
+$('board').ondragstart=e=>{
+  const unit=e.target.closest('[data-unit]');
+  if(unit)return e.dataTransfer.setData('application/x-ea-unit',unit.dataset.unit);
+  const card=e.target.closest('[draggable=true]');
+  if(card)e.dataTransfer.setData('application/x-ea-case',card.dataset.value);
+};
+$('board').ondragover=e=>{
+  if(e.target.closest('[data-unit]'))return e.preventDefault();
+  const worker=e.target.closest('.worker:not(:disabled)');
+  if(worker){e.preventDefault();worker.classList.add('target')}
+};
+$('board').ondragleave=e=>e.target.closest('.worker')?.classList.remove('target');
+$('board').ondrop=e=>{
+  e.preventDefault();
+  const unit=e.target.closest('[data-unit]');
+  if(unit){
+    const from=e.dataTransfer.getData('application/x-ea-unit');
+    if(from&&from!==unit.dataset.unit)act('swap');
+    return;
+  }
+  const worker=e.target.closest('.worker:not(:disabled)');
+  const j=game.jobs[Number(e.dataTransfer.getData('application/x-ea-case'))-1];
+  tick();
+  if(screen!=='play'||$('film').open||!worker||!j||!nextTask(j)||game.investigating)return;
+  game.selected=j.id;
+  introduceMap(j);
+  assign(j,Number(worker.dataset.value));
+};
+function finish(won,quit=false){
+  const bonus=won&&!game.practice?Math.floor(game.limit-game.time)*5:0;
+  game.score+=bonus;
+  if(!game.practice&&game.score>best){
+    best=game.score;showBest();
+    try{localStorage.setItem(game.key,String(best))}
+    catch{reportError('无法保存最高分，本次记录仅在当前页面有效。')}
+  }
+  show('results');
+  const m=mysteryJob();
+  const stats=[['成功结案',`${closed()} / ${game.total}`],['按时结案',game.practice?'不限时':game.onTime],
+    ['AI Agent 调用',`${2-game.agents} 次 · 节省 ${game.agentSeconds} 秒`],['知识复用',`${game.reused} 次 · 节省 ${game.saved} 秒`],
+    ['关联产品验证',['review','fixed'].includes(game.fan)?'3 / 3':'0 / 3'],['时间奖励','+'+bonus]];
+  $('results').innerHTML=`<div class="panel summary">
+    <h2>${icon('cup')}${won?'金牌 Case Owner':quit?'本局结束':'时间到'}</h2>
+    <div class="number">${game.score}</div>${game.label}模式 · ${game.practice?'自由练习':'本局得分'}
+    <div class="stats">${stats.map(([name,value])=>`<div>${name}<b>${value}</b></div>`).join('')}</div>
+    <div class="note folder"><b>${game.title} · ${m.status==='closed'?'已归档':'尚未结案'}</b>
+    ${m.status==='closed'?`<br>${m.finding}${m.proof}<br>根因：${m.cause} → ${m.fix}`:''}</div>
+    <p>${game.fan==='fixed'?'Fanout：已处理 1 款异常产品，另外 2 款验证正常。':'Fanout 风险排查未完成。'}</p>
+    ${closedMaps()}
+    <div class="actions"><button class="outline" id="homeButton">返回首页</button><button class="primary" id="again">再来一局</button></div></div>`;
+  $('homeButton').onclick=()=>show('home');
+  $('again').onclick=()=>start(game.practice);
+  chime(won?[523,659,784,1047,1319]:[523,392]);
+}
+function help(){
+  tick();
+  if($('film').open)return;
+  const playing=screen==='play';
+  $('quit').hidden=!playing;
+  $('resume').textContent=playing?'继续挑战':'知道了';
+  $('guide').showModal();
+}
+$('start').onclick=()=>start(false);
+$('try').onclick=()=>start(true);
+$('helpButton').onclick=$('pause').onclick=help;
+function resume(){
+  if(screen==='play')game.last=performance.now();
+  $('guide').close();
+}
+$('resume').onclick=resume;
+$('guide').oncancel=resume;
+$('quit').onclick=()=>{$('guide').close();finish(false,true)};
+$('sound').onclick=()=>{
+  soundOn=!soundOn;soundLabel();enableSound();chime([660,880]);
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&screen==='play'&&!$('guide').open)help();
+});
+</script>
+</body>
+</html>
