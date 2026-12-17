@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FA Arcade · 芯片游乐场</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(#dfe3f2 .85px,transparent 1px) 0 0/20px 20px,#f7f8ff;color:#171936;font-family:Arial,"PingFang SC","Microsoft Yahei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #7463ff;outline-offset:3px}
+header,main{width:min(1120px,92%);margin:auto}
+header,.row,.brand,.pill,.play{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{height:82px;border-bottom:1px solid #dde0ee}
+.brand{font:bold italic 22px Arial;letter-spacing:-1px}
+.brand b{color:#6554ed}
+.pill{border-radius:30px;border:1px solid #dfe2ed;background:white;padding:10px 17px;font-size:14px;font-weight:bold}
+.pill:hover{border-color:#6758f4}
+h1{font-size:clamp(30px,4vw,46px);letter-spacing:-1.5px;margin:0}
+.intro{margin:clamp(24px,5vh,56px) 0 26px;align-items:end}
+.intro p{color:#646984;margin:8px 0 0}
+.count,.num{font:700 13px monospace;letter-spacing:1px}
+.count{color:#767a98;padding-bottom:4px}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding-bottom:38px}
+.card{position:relative;overflow:hidden;text-align:left;background:linear-gradient(115deg,#fff 0%,var(--bg) 86%);border:1px solid white;box-shadow:0 9px 22px #35336c0b,0 0 0 1px #25205d0d;border-radius:26px;padding:clamp(22px,2.5vw,34px);transition:.22s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #35336c1c}
+.art{position:absolute;right:-3%;width:56%;top:50%;transform:translateY(-50%);transition:.35s}
+.card:hover .art{transform:translateY(-53%) scale(1.05)}
+.card span{position:relative}
+.num{color:var(--accent)}
+.name{display:block;font-weight:900;font-size:clamp(23px,2.25vw,32px);margin:17px 0 6px}
+.sub{color:#535975;font-size:14px}
+.play{background:var(--accent);color:white;width:max-content;border-radius:14px;margin-top:32px;padding:12px 19px;font-size:15px;font-weight:700;gap:16px}
+.play:after{content:"➜";font:18px Arial}
+#game{padding:20px 0;text-align:center}
+#game h2{margin:0;font-size:clamp(18px,3vw,26px)}
+#hud{display:flex;justify-content:center;gap:30px;font-weight:bold;color:#575982;margin:16px}
+#board{display:block;width:100%;max-width:min(1120px,125vh);margin:auto;border-radius:24px;background:#10142c;touch-action:none;cursor:crosshair}
+#tip{font-weight:600;color:#494e70;line-height:1.6}
+dialog{border:none;border-radius:25px;padding:32px;text-align:center;color:inherit}
+dialog::backdrop{background:#10142cb0;backdrop-filter:blur(6px)}
+dialog strong{font:bold 52px Arial;color:#6651ea}
+dialog button:last-child{background:#6554ed;color:white}
+@media(max-width:800px){#cards{grid-template-columns:1fr;gap:15px}.card{padding:23px}.art{max-width:280px}.play{margin-top:22px}.count{display:none}header{height:66px}.intro{margin:22px 0}.sub{font-size:13px}#hud{gap:14px;font-size:14px}.pill{padding:9px 12px}}
+@media(max-width:480px){.art{width:51%}.intro p{font-size:14px}.card{padding:18px}.name{margin-top:12px}.num{font-size:11px}.play{font-size:13px;padding:9px 13px}#board{border-radius:14px}}
+</style>
+<header>
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="#6654ed">
+    <path d="M9 2h4v5h5V2h4v5h5V2h4v5h2v3h5v4h-5v4h5v4h-5v4h5v4h-5v3h-2v5h-4v-5h-5v5h-4v-5h-5v5H9v-5H7v-3H2v-4h5v-4H2v-4h5v-4H2v-4h5V7h2Z"/>
+    <path fill="white" d="M12 15h4v6h-4zm12 0h4v6h-4zm-8 9h8v3h-8z"/></svg>
+    <span>FA <b>ARCADE</b></span>
+  </div>
+  <button id="audio" class="pill" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h3l5-4v14l-5-4H2Z" fill="currentColor"/><path id="waves" d="M13 6q4 4 0 8m3-11q6 7 0 14"/></svg><span>音效开</span></button>
+</header>
+<main>
+  <section id="home">
+    <div class="row intro"><div><h1>芯片游乐场<span style="color:#6856ef">.</span></h1><p>选择一项修复任务，亲手定位、处理并验证芯片故障</p></div><span class="count">01 — 04 / MINI GAMES</span></div>
+    <div id="cards"></div>
+  </section>
+  <section id="game" hidden>
+    <div class="row"><button class="pill" id="back">‹ 返回</button><h2></h2><button class="pill" id="reset">↻ 重来</button></div>
+    <div id="hud"><span id="score"></span><span id="progress"></span></div>
+    <canvas id="board" width="1000" height="560"></canvas>
+    <p id="tip"></p>
+  </section>
+</main>
+<dialog><h2>挑战完成</h2><strong></strong><p></p><canvas id="compare" width="800" height="300" style="width:min(70vw,400px);margin-bottom:16px" hidden></canvas><div class="row"><button class="pill" id="exit">换个游戏</button><button class="pill" id="again">再玩一次</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const games=[
+  ['芯片热点猎人','HOTSPOT HUNTER','热成像定位，修复散热','#dd4525','#ffddcb'],
+  ['芯片修复大师','CHIP REPAIR','拆开封装，接通断线','#6950de','#dfd8ff'],
+  ['芯片缺陷大作战','DEFECT BUSTER','探测异物，清除颗粒','#087c68','#bcf6e4'],
+  ['纳米修复实验室','NANO REPAIR LAB','显微调焦，消除短路','#2264ce','#cde6ff']
+];
+const tau=Math.PI*2,board=$('#board'),ctx=board.getContext('2d'),dialog=$('dialog');
+function box(c,x,y,w,h,r,color,stroke){
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}
+}
+function circle(c,x,y,r,color,line=0){
+  c.beginPath();c.arc(x,y,r,0,tau);
+  if(line){c.strokeStyle=color;c.lineWidth=line;c.stroke()}else{c.fillStyle=color;c.fill()}
+}
+function path(c,points,color,width=0){
+  c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+  if(width){c.lineWidth=width;c.strokeStyle=color;c.stroke()}else{c.fillStyle=color;c.fill()}
+}
+function glow(c,x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color+'00');circle(c,x,y,r,g)
+}
+function text(c,s,x,y,size,color='white'){
+  c.font=`bold ${size}px Arial,sans-serif`;c.textAlign='center';c.fillStyle=color;c.fillText(s,x,y)
+}
+function heat(c,x,y,r){
+  glow(c,x,y,r,'#ff2046');glow(c,x,y,r*.72,'#ff5c00');glow(c,x,y,r*.45,'#ffef44');circle(c,x,y,r*.14,'#fffac3')
+}
+function cover(c,i){
+  c.translate(160,150);c.lineCap='round';
+  circle(c,0,0,120,'#ffffff56');circle(c,0,0,132,'#ffffff99',1);
+  c.save();c.scale(.37,.37);c.translate(-500,-280);
+  assembly(c,i===1?0:1,i===1?.47:0,0);
+  if(i===2){particle(c,485,280);tweezers(c,485,280,true)}
+  c.restore();
+  if(i===1)return;
+  if(i===0){
+    heat(c,-55,22,35);heat(c,27,-8,68);
+    for(const r of [48,60])circle(c,27,-8,r,'white',2);
+    for(let a=0;a<tau;a+=tau/4)path(c,[[27+42*Math.cos(a),-8+42*Math.sin(a)],[27+71*Math.cos(a),-8+71*Math.sin(a)]],'white',4)
+  }
+  if(i===3){
+    path(c,[[23,5],[88,77]],'#132973',28);path(c,[[29,4],[91,73]],'#517cff',17);
+    circle(c,-10,-32,67,'#132973');circle(c,-10,-36,63,'#80ddff',6);
+    circle(c,-10,-36,57,'#2759cb');
+    for(let j=-36;j<=36;j+=18)path(c,[[j-10,-75],[j-10,-46],[j-1,-35],[j-1,0]],'#89ecff',5);
+    heat(c,-6,-34,31);circle(c,-6,-34,22,'white',2);
+    path(c,[[-54,-47],[-49,-60],[-39,-70]],'white',6)
+  }
+  for(const [x,y] of [[-106,-73],[99,-49],[67,-103],[-85,83]])path(c,[[x,y-10],[x+3,y-3],[x+10,y],[x+3,y+3],[x,y+10],[x-3,y+3],[x-10,y],[x-3,y-3]],'white')
+}
+function buildCards(){
+games.forEach(([name,en,sub,color,bg],i)=>{
+  const b=document.createElement('button');b.className='card';b.style=`--accent:${color};--bg:${bg}`;
+  b.innerHTML=`<canvas class="art" width="640" height="600"></canvas><span class="num">0${i+1} / ${en}</span><span class="name">${name}</span><span class="sub">${sub}</span><span class="play">开始游戏</span>`;
+  const c=b.firstChild.getContext('2d');c.scale(2,2);c.save();cover(c,i);c.restore();
+  b.onclick=()=>start(i);$('#cards').append(b)
+});
+}
+let sound=true,audio;
+function tone(freq,duration=.14){
+  if(!sound || !window.AudioContext)return;
+  audio??=new AudioContext();
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*1.6,t+duration);
+  g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+duration);
+  o.connect(g).connect(audio.destination);o.start();o.stop(t+duration)
+}
+$('#audio').onclick=()=>{
+  sound=!sound;$('#audio').setAttribute('aria-pressed',sound);$('#audio span').textContent=sound?'音效开':'音效关';
+  $('#waves').style.display=sound?'':'none';tone(550)
+};
+const stages=[
+  [['启动热成像','点击芯片，启动热成像扫描'],['热源定位','按住扫描环，拖到橙红色热源上'],['检查散热层','点选导热材料中露出金属的缺口'],['补涂导热材料','拿起右侧注胶笔，按住缺口补齐导热材料'],['温度复测','点击复测，观察相同负载下的温度变化']],
+  [['提起封盖','按住金属盖向上提起'],['剥离保护膜','从右上角向左下方撕开保护膜'],['移开互连层','向右拖开上层线路，查看下方走线'],['定位开路','观察流动的信号，点选信号中断的位置'],['金属沉积','拿起右侧沉积笔，从左端向右补齐断线'],['电性验证','点击通电测试，检查信号能否通过断点']],
+  [['启动探头','点击芯片，启动表面缺陷检测'],['探头扫描','按住探头，沿金色触点向右扫描'],['识别异物','点选触点上的深色金属颗粒'],['夹取颗粒','拿起右侧镊子，把颗粒拖进收集盒'],['表面复检','点击复检，确认触点间没有残留异物']],
+  [['×1','点击芯片上的光圈，进入内部'],['×100','按住拖动探测环，寻找闪光区'],['×1,000','向上滚动、双指张开或上滑放大线路'],['×10,000','向右拖动调焦，将滑块移到绿色区域'],['×100,000','找出两条线路之间多余的金属桥，点击定位'],['FIB 去桥','拿起右侧 FIB 工具，向下划过金属桥'],['电性验证','点击通电测试，观察两条信号是否独立']]
+];
+let mode,frame,fx,p,drag,beep,stage,entered,finish,amount,misses,pinch,hotspot;
+const tray={x:865,y:403};
+const center={x:500,y:280},corner={x:700,y:175},spark={x:735,y:170};
+const dock={x:906,y:133},power={x:500,y:474};
+let equipped=false,angle=0;
+function actionStep(){return stages[mode].length-2}
+function toolPoint(u){
+  return mode===1?{x:390+220*u,y:280}:{x:500,y:207+146*u}
+}
+const fingers=new Map();
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const clamp=x=>Math.max(0,Math.min(1,x));
+function release(){
+  fingers.clear();drag=pinch=null
+}
+function enter(n,now){
+  release();stage=n;entered=now;amount=misses=0;
+  equipped=false;angle=0;
+  if(mode===0||mode===2)p={x:155,y:280};
+  if(mode===3)p={x:240,y:365};
+  if(n)tone(530+n*80,.25)
+}
+function stop(){
+  cancelAnimationFrame(frame);release();dialog.close()
+}
+function menu(){
+  stop();$('#game').hidden=true;$('#home').hidden=false;mode=null
+}
+function start(i){
+  stop();mode=i;$('#home').hidden=true;$('#game').hidden=false;
+  const scale=Math.min(3,Math.max(2,Math.ceil(devicePixelRatio)));
+  board.width=1000*scale;board.height=560*scale;ctx.setTransform(scale,0,0,scale,0,0);
+  $('#game h2').textContent=games[i][0];
+  finish=beep=0;
+  hotspot={x:470+Math.random()*300,y:160+Math.random()*200};
+  fx=[];p={...center};tone(380);enter(0,performance.now());
+  window.scrollTo(0,0);draw(performance.now())
+}
+$('#back').onclick=$('#exit').onclick=menu;
+$('#reset').onclick=$('#again').onclick=()=>start(mode);
+dialog.oncancel=menu;
+function burst(t,now,label='',radius=125){
+  fx.push({x:t.x,y:t.y,time:now,label,radius})
+}
+function complete(now){
+  finish=now;release();tone(470,.65);
+}
+function advance(now){
+  if(stage===actionStep())burst(mode===0?center:mode===2?tray:toolPoint(1),now,'',115);
+  enter(stage+1,now)
+}
+function position(e){
+  const r=board.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*560/r.height}
+}
+function move(e){
+  if(finish)return;
+  const now=performance.now(),next=position(e);
+  if(fingers.has(e.pointerId))fingers.set(e.pointerId,next);
+  if(pinch!==null){
+    amount=clamp((distance(...fingers.values())-pinch)/170);
+    if(amount>=1)advance(now);
+    return
+  }
+  if(!drag){
+    if(equipped)p=next;
+    if(stage===0)angle=(next.x-500)*.00034;
+    return
+  }
+  if(drag.id!==e.pointerId)return;
+  p=next;
+  if(stage===1&&(mode===0||mode===2)){
+    if(mode===0){
+      if(distance(p,hotspot)<85)advance(now)
+    }else{
+      amount=clamp(drag.initial+(p.x-drag.x)/540);
+      if(amount===1)advance(now)
+    }
+    return
+  }
+  if(stage===actionStep()){
+    const tip=mode%2?toolPoint(amount):center;
+    if(!drag.drawing){
+      if(distance(p,tip)>105)return;
+      drag.drawing=true;drag.time=now;drag.initial=amount;tone(520)
+    }
+    if(mode===0){
+      if(distance(p,center)>140)drag.drawing=false;
+      return
+    }
+    if(mode===2){
+      if(distance(p,tray)<104)advance(now);
+      return
+    }
+    const along=mode===1?(p.x-390)/220:(p.y-207)/146;
+    const offset=mode===1?Math.abs(p.y-280):Math.abs(p.x-500);
+    if(offset<100&&along>amount){
+      amount=clamp(along);
+      if(now-beep>65){burst(toolPoint(amount),now,'',48);tone(760,.04);beep=now}
+      if(amount>=.91)advance(now)
+    }
+    return
+  }
+  if(mode===1){
+    if(stage===0)amount=clamp((drag.y-p.y)/150);
+    if(stage===1)amount=clamp((drag.x-p.x+p.y-drag.y)/360);
+    if(stage===2)amount=clamp((p.x-drag.x)/265);
+    if(amount>=1)advance(now)
+  }
+  if(mode===3){
+    if(stage===1&&distance(p,spark)<110)advance(now);
+    else if(stage===2){
+      amount=clamp(drag.initial+(drag.y-p.y)/185);
+      if(amount>=1)advance(now)
+    }else if(stage===3){
+      amount=clamp(drag.initial+(p.x-drag.x)/560);
+      if(amount>=.62){amount=.72;advance(now)}
+    }
+  }
+}
+board.onpointermove=move;
+board.onpointerdown=e=>{
+  if(finish||dialog.open||mode===null)return;
+  const now=performance.now(),q=position(e);
+  if(drag){
+    if(mode===3&&stage===2&&fingers.size===1){
+      board.setPointerCapture(e.pointerId);fingers.set(e.pointerId,q);pinch=distance(...fingers.values())
+    }
+    return
+  }
+  if(stage===actionStep()+1){
+    if(Math.abs(q.x-power.x)<170&&Math.abs(q.y-power.y)<62)complete(now);
+    else misses++;
+    return
+  }
+  if(stage===actionStep()-1){
+    if(Math.abs(q.x-500)<150&&Math.abs(q.y-280)<85)advance(now);
+    else{misses++;tone(140)}
+    return
+  }
+  if(stage===actionStep()){
+    if(distance(q,dock)<110){equipped=true;tone(410)}
+    else if(!equipped){misses++;return}
+  }
+  if(mode===1&&stage<3&&distance(q,stage===1?corner:center)>[310,155,330][stage]+Math.min(3,misses)*30){misses++;return}
+  if(mode!==1&&stage===0){
+    if(distance(q,center)<(mode===3?165:300)+misses*30)advance(now);else misses++;
+    return
+  }
+  board.setPointerCapture(e.pointerId);fingers.set(e.pointerId,q);
+  const startPoint=mode%2?toolPoint(amount):center;
+  drag={...q,id:e.pointerId,time:now,initial:amount,drawing:stage===actionStep()&&distance(q,startPoint)<108};p=q
+};
+board.onpointerup=e=>{
+  if(!fingers.has(e.pointerId))return;
+  move(e);
+  if(!drag)return;
+  misses++;
+  if(mode===1&&stage<3)amount=0;
+  release()
+};
+board.onpointercancel=e=>{if(fingers.has(e.pointerId)){release();if(mode===1&&stage<3)amount=0}};
+board.onwheel=e=>{
+  if(mode!==3||stage!==2||finish)return;
+  e.preventDefault();amount=clamp(amount-e.deltaY*(e.deltaMode?16:1)/350);
+  if(amount>=1)advance(performance.now())
+};
+function hint(a,b,now){
+  const u=(now%1450)/1450;
+  ctx.save();ctx.globalAlpha=misses>=2?1:.76;
+  if(misses>=2)glow(ctx,a.x,a.y,120,'#ffb62b');
+  if(b){
+    ctx.setLineDash([12,10]);path(ctx,[[a.x,a.y],[b.x,b.y]],'#fff',5);ctx.setLineDash([]);
+    text(ctx,'☝',a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u+34,56)
+  }
+  circle(ctx,a.x,a.y,36+u*(misses>=2?60:30),'#ffffff',5);ctx.restore()
+}
+function gradient(c,x,y,w,h,colors){
+  const g=c.createLinearGradient(x,y,x+w,y+h);
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g
+}
+function texture(w,h,paint){
+  const a=document.createElement('canvas');a.width=w*2;a.height=h*2;
+  const c=a.getContext('2d');c.scale(2,2);paint(c);return a
+}
+const steel=['#535f66','#e3e8eb','#9ba8b0','#fafbfa','#8b959b','#c2cbce'];
+const copper=['#63321a','#f0ae6d','#ffe1a4','#ce7840','#713417'];
+const silicon=texture(720,480,c=>{
+  c.fillStyle='#17282a';c.fillRect(0,0,720,480);
+  for(let i=0;i<12;i++)for(let j=0;j<8;j++){
+    const x=i*60,y=j*60,hue=(i*18+j*24+130)%360;
+    c.fillStyle=`hsl(${hue} 27% 29%)`;c.fillRect(x+1,y+1,58,57);
+    for(let n=0;n<26;n++){
+      c.fillStyle=n%5?'#f7d37e70':'#030c12';
+      c.fillRect(x+3,y+3+n*2,52,1);
+    }
+    for(let k=0;k<5;k++){
+      c.fillStyle=k%2?'#202333':'#b8fbef91';c.fillRect(x+4+k*11,y,2,59)
+    }
+    for(let n=0;n<3;n++){
+      const a=x+4+n*18;
+      box(c,a,y+7,14,19,1,'#1b2731','#ad965c');
+      c.fillStyle='#718598';for(let k=0;k<6;k++)c.fillRect(a+2,y+9+k*2.6,10,1)
+    }
+    path(c,[[x+2,y+47],[x+20,y+47],[x+30,y+37],[x+59,y+37]],'#e5c684',1.6)
+  }
+  c.fillStyle=gradient(c,0,0,720,320,['#00ecff28','#ffd36335','#f750ca40','#01e4ff40','#fff28f40']);
+  c.fillRect(0,0,720,480)
+});
+const substrate=texture(600,600,c=>{
+  box(c,0,0,600,600,13,gradient(c,0,0,600,600,['#23695c','#163c32','#0b2829']),'#599279');
+  for(let j=0;j<4;j++){
+    for(let i=0;i<66;i++){
+      const x=39+i*8;
+      path(c,[[x,13],[x,36],[x+(300-x)*.21,75],[x+(300-x)*.21,128]],'#447d5a',1.5);
+      circle(c,x,14,2.4,'#e5b861');
+      if(i%3===0){
+        box(c,x,26,11,22,2,'#071818');
+        box(c,x,25,10,20,2,gradient(c,x,25,0,20,['#f5dfb4','#cdb598','#543727','#4a3022','#f4d99d']))
+      }
+    }
+    c.translate(600,0);c.rotate(tau/4)
+  }
+  path(c,[[16,16],[34,16],[16,34]],'#ffe6a7')
+});
+const lid=texture(480,480,c=>{
+  box(c,1,1,478,478,26,gradient(c,0,0,480,400,steel),'#efefef');
+  box(c,13,13,454,454,19,gradient(c,0,0,485,280,['#909da5','#d9dee1','#b3bec4','#eef1f2','#9faeb6']),'#ffffffaa');
+  for(let i=0;i<8500;i++){
+    c.fillStyle=i%2?'#fff2':'#27384619';
+    c.fillRect(20+Math.random()*340,20+Math.random()*440,Math.random()*95,.55)
+  }
+  c.fillStyle='#404a51';c.font='bold 41px monospace';c.fillText('FA  /  X9000',61,193);
+  c.font='19px monospace';c.fillText('ENGINEERING SAMPLE',62,235);c.fillText('A7  0614   •   02',62,265);
+  for(let k=0;k<256;k++)if(Math.random()>.5)c.fillRect(63+k%16*4,315+Math.floor(k/16)*4,4,4);
+  circle(c,51,51,9,'#77838b');circle(c,51,51,8,'#a4b2ba')
+});
+// Orthographic projection of the package planes, with height on the screen's vertical axis.
+function assembly(c,n,u,turn){
+  const a=-.24+turn,s=.615;
+  function plane(size,z,depth,fill,img,shift=0,fold=0){
+    c.save();c.translate(500+shift,326-z);c.scale(1,s);c.rotate(a);
+    const b=-size/2;
+    for(let d=depth;d>0;d-=2){
+      box(c,b-Math.sin(-a)*d/s,b+Math.cos(a)*d/s,size,size,14,fill)
+    }
+    c.save();box(c,b,b,size,size,img===lid?26:15,'#0b1419','#cdd0c5');c.clip();
+    if(img)c.drawImage(img,b,b,size,size);
+    else{
+      c.drawImage(silicon,b,b,size,size);
+      if(n<2){
+        const x=b+size*(1-fold);
+        box(c,b,b,x-b,size,4,gradient(c,b,b,size,size,['#83eafb30','#e9ffff88','#a1ddff19','#defbff88']));
+        if(fold)box(c,x-23,b,24,size,4,gradient(c,x-23,b,24,0,['#eafcff10','#fff','#96b1c9']))
+      }
+    }
+    c.restore();c.restore()
+  }
+  const side=gradient(c,180,200,815,10,['#3a4149','#b9c7d1','#3e4a52','#b8bdc2']);
+  plane(600,15,13,'#0d2923',substrate);
+  plane(495,31,16,'#171c20',null);
+  if(n<3)plane(441,48,13,'#352831',null,n===2?u*680:0,n===1?u:0);
+  if(n===0)plane(480,80+u*340,30,side,lid)
+}
+function layers(now){
+  if(stage>=3&&(!finish||now-finish<1600)){repair(now);return}
+  glow(ctx,500,285,450,'#385368');
+  if(finish){
+    const u=clamp((now-finish-1600)/1260);
+    assembly(ctx,u<.45?2:0,u<.45?1-u/.45:(1-u)/.55,0);
+    if(u===1){
+      ctx.save();ctx.translate(500,246);ctx.scale(1,.615);ctx.rotate(-.24);
+      ctx.shadowColor='#2affeb';ctx.shadowBlur=26;
+      box(ctx,-240,-240,480,480,26,'#2affeb18','#8affef');ctx.restore();
+      badge('✓  连通性验证通过',500,488)
+    }
+    return
+  }
+  assembly(ctx,stage,amount,angle);
+  if(!drag){
+    hint(stage===1?corner:center,[{x:500,y:85},{x:345,y:373},{x:807,y:280}][stage],now);
+    if(stage===0)badge('信号中断',500,493)
+  }
+}
+const wiring=texture(1000,560,c=>{
+  c.drawImage(silicon,0,0,1000,560);c.fillStyle='#12151bec';c.fillRect(0,0,1000,560);
+  for(let y=20;y<560;y+=65){
+    for(let x=0;x<1000;x+=16){
+      c.fillStyle='#c4c6cc32';c.fillRect(x,y+21,9,3)
+    }
+    for(const [x,w] of y===280?[[0,390],[610,390]]:[[0,1000]]){
+      box(c,x,y-16,w,42,4,'#080605');
+      box(c,x,y-18,w,36,4,gradient(c,0,y-18,0,36,copper));
+      for(let i=0;i<w/2;i++){
+        c.fillStyle='#fff8c337';c.fillRect(x+Math.random()*(w-36),y-14+Math.random()*26,34,.5)
+      }
+      for(let a=x+52;a<x+w;a+=155){
+        circle(c,a,y,13,'#ffe3a4');circle(c,a,y,11,'#723918');circle(c,a,y,8,'#bf8043')
+      }
+    }
+  }
+});
+const surface=texture(1000,560,c=>{
+  c.fillStyle='#363636';c.fillRect(0,0,1000,560);
+  for(let x=-60;x<=1060;x+=224){
+    const edge=x-62;
+    box(c,edge-7,-10,155,600,1,'#151515');
+    box(c,edge,-10,132,600,1,gradient(c,edge,0,132,0,['#fff','#ababab','#858585','#ababab','#e8e8e8','#636363']));
+    for(let i=0;i<300;i++){
+      c.fillStyle='#ffffff19';c.fillRect(edge+Math.random()*130,Math.random()*560,1,Math.random()*40)
+    }
+    for(let j=0;j<3;j++){
+      const y=64+j*223;
+      circle(c,x+3,y,37,'#cecece');circle(c,x+3,y,34,'#454545');circle(c,x+3,y,29,'#787878')
+    }
+  }
+  const pixels=c.getImageData(0,0,2000,1120);
+  for(let i=0;i<pixels.data.length;i+=4){
+    const v=pixels.data[i]+(Math.random()-.5)*52;
+    pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v
+  }
+  c.putImageData(pixels,0,0)
+});
+const beforeEdit=texture(1000,560,c=>{
+  c.drawImage(surface,0,0,1000,560);
+  const metal=gradient(c,0,233,0,94,['#fff','#c8c8c8','#939393','#565656','#222']);
+  path(c,[[425,229],[475,241],[488,247],[519,239],[545,243],[575,228],[578,333],[510,313],[479,318],[452,311],[426,330]],metal);
+  c.clip();
+  for(let i=0;i<6200;i++){
+    circle(c,425+Math.random()*153,229+Math.random()*104,.3+Math.random()*1.3,i%2?'#ffffff42':'#00000039')
+  }
+});
+function badge(label,x,y){
+  const w=46+label.length*27;
+  box(ctx,x-w/2,y-26,w,52,26,'#0c202de8','#8efae1');text(ctx,label,x,y+9,24,'#acffdc')
+}
+function pen(x,y){
+  ctx.save();ctx.translate(x,y);ctx.rotate(.62);
+  path(ctx,[[0,0],[-18,-65],[18,-65]],gradient(ctx,-18,0,36,0,steel));
+  box(ctx,-23,-191,46,133,9,gradient(ctx,-23,0,46,0,steel),'#151b23');
+  for(let i=0;i<4;i++)box(ctx,-24,-80-i*9,48,5,1,'#273345');
+  box(ctx,-23,-145,46,9,2,mode===1?'#ffb746':'#4af6ff');
+  ctx.restore()
+}
+function signals(now){
+  for(let i=0;i<2;i++){
+    const color=i?'#ff9d43':'#38efff';
+    const line=mode===1?[[0,280],[finish?1000:390,280]]:[[388+i*224,0],[388+i*224,560]];
+    if(mode===1&&i)continue;
+    ctx.save();ctx.shadowColor=color;ctx.shadowBlur=14;
+    path(ctx,line,color,4);ctx.setLineDash([30,80]);ctx.lineDashOffset=-now*.28;
+    path(ctx,line,'white',7);
+    if(mode===3&&!finish)path(ctx,[[388,280],[612,280]],'#ff5e48',6);
+    ctx.restore()
+  }
+}
+function toolDock(label){
+  box(ctx,818,26,166,212,20,'#0a1624eb','#aeeafa');
+  if(mode===2)tweezers(ctx,861,175,false,.63);
+  else pen(859,180);
+  text(ctx,label,900,222,23);hint(dock,null,performance.now())
+}
+function testButton(label){
+  box(ctx,351,430,298,88,44,'#83ffe1','#fff');text(ctx,label,500,486,32,'#132e33')
+}
+function repair(now){
+  const editing=stage===actionStep(),tested=stage>actionStep(),u=tested?1:amount;
+  ctx.drawImage(mode===1?wiring:surface,0,0,1000,560);
+  if(mode===1){
+    if(u)box(ctx,388,262,224*u,36,3,gradient(ctx,0,262,0,36,['#fc9845','#ffed9c','#d68829']));
+  }else{
+    if(u<1){
+      ctx.save();ctx.beginPath();ctx.rect(395,207+146*u,210,146*(1-u));ctx.clip();
+      ctx.drawImage(beforeEdit,0,0,1000,560);ctx.restore()
+    }
+    box(ctx,26,22,250,47,5,'#050505bc');text(ctx,'SEM   ×100,000',151,55,24)
+  }
+  if(finish||(!tested&&(mode===1||!editing)))signals(now);
+  if(finish){
+    if(mode===3)badge('✓  双路信号独立',500,474);
+    return
+  }
+  if(tested){
+    testButton('⏻  通电测试');
+    return
+  }
+  if(!editing){
+    if(misses||now-entered>2500)hint(center,null,now);
+    return
+  }
+  const t=toolPoint(u);
+  ctx.save();ctx.setLineDash([8,9]);
+  const dest=toolPoint(1);path(ctx,[[t.x,t.y],[dest.x,dest.y]],'#afffed',5);ctx.restore();
+  circle(ctx,dest.x,dest.y,20,'#7bffe2',4);
+  if(!equipped){
+    toolDock(mode===1?'沉积笔':'FIB')
+  }else{
+    if(!drag?.drawing)hint(t,dest,now);
+    const tip=drag?.drawing||distance(p,t)<90?t:p;
+    pen(tip.x,tip.y);glow(ctx,tip.x,tip.y,36,'#71fcff')
+  }
+}
+function particle(c,x,y){
+  c.save();c.translate(x,y);c.shadowColor='#070808';c.shadowBlur=16;c.shadowOffsetY=8;
+  path(c,[[-65,-6],[-40,-39],[3,-45],[52,-24],[64,8],[19,40],[-47,30]],gradient(c,-43,-45,36,87,['#aebcc6','#34393e','#0b1019','#535659']));
+  c.shadowBlur=0;c.shadowOffsetY=0;
+  path(c,[[-65,-6],[-40,-39],[3,-45],[-8,-13]],'#83898d');
+  path(c,[[-8,-13],[52,-24],[19,40]],'#101418');path(c,[[-65,-6],[-8,-13],[19,40]],'#434950');
+  c.restore()
+}
+function tweezers(c,x,y,closed,scale=1){
+  c.save();c.translate(x,y);c.scale(scale,scale);c.rotate(.58);
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    const gap=closed?14:46;
+    path(c,[[gap,0],[gap+12,-56],[23,-212],[12,-245],[4,-245],[9,-205],[gap-4,-55]],gradient(c,0,0,58,0,steel));
+    path(c,[[gap,0],[gap-4,-55],[9,-205]],'#ddebf4',2);c.restore()
+  }
+  box(c,-16,-264,32,48,10,gradient(c,-16,0,32,0,steel));c.restore()
+}
+const contacts=texture(1000,560,c=>{
+  c.drawImage(silicon,0,0,1000,560);c.fillStyle='#082a26e8';c.fillRect(0,0,1000,560);
+  for(let x=50;x<1000;x+=100){
+    for(const offset of [-12,0,12]){
+      path(c,[[x+offset,0],[x+offset,186],[x+offset-20,206],[x+offset-20,356],[x+offset,376],[x+offset,560]],'#3c7051',6)
+    }
+    for(const y of [95,435])circle(c,x,y,13,'#d5a556',4);
+    box(c,x-43,172,86,216,18,'#0b1518','#8e773c');
+    box(c,x-39,175,78,205,14,gradient(c,x-40,175,80,14,['#995521','#ffe2a2','#b67724','#ffda73','#985b1f']));
+    for(let i=0;i<430;i++){
+      c.fillStyle=i%2?'#fff6e047':'#64330844';
+      c.fillRect(x-34+Math.random()*68,186+Math.random()*158,.7,Math.random()*30)
+    }
+  }
+});
+const spreader=texture(1000,560,c=>{
+  c.fillStyle=gradient(c,0,0,1000,560,['#172433','#374b57','#142330']);c.fillRect(0,0,1000,560);
+  box(c,110,65,780,430,33,gradient(c,110,65,780,430,steel),'#ffffff');
+  box(c,132,88,736,384,22,'#90989e','#53595c');
+  for(let i=0;i<21000;i++){
+    c.fillStyle=i%2?'#e1ebee31':'#132d411e';
+    c.fillRect(150+Math.random()*680,103+Math.random()*350,Math.random()*23,1.2)
+  }
+});
+function thermalMap(c,cooling){
+  c.drawImage(silicon,0,0,1000,560);
+  c.fillStyle='#001a70ac';c.fillRect(0,0,1000,560);
+  for(const [x,y] of [[277,228],[456,374],[751,216]]){
+    glow(c,x,y,245,'#007cff');glow(c,x,y,116,'#26efd0')
+  }
+  glow(c,hotspot.x,hotspot.y,200,'#38eda1');
+  if(cooling<1)heat(c,hotspot.x,hotspot.y,177*(1-cooling))
+}
+function inspection(now){
+  if(stage===0){
+    glow(ctx,500,285,460,'#385368');assembly(ctx,1,0,angle);
+    if(mode===0)heat(ctx,560,233,98);
+    else particle(ctx,500,280);
+    hint(center,null,now);badge(mode===0?'温度异常':'触点污染',500,490);
+    return
+  }
+  if(mode===0)hunt(now);else buster(now)
+}
+function hunt(now){
+  if(stage===1||finish){
+    const cool=finish?clamp((now-finish)/2300):0;
+    thermalMap(ctx,cool);
+    if(finish){
+      badge(`峰值 ${Math.round(96-38*cool)} °C${cool===1?'  ✓':''}`,500,455)
+    }else{
+      const d=distance(p,hotspot);
+      circle(ctx,p.x,p.y,89,'#f7fcff',5);text(ctx,'+',p.x,p.y+10,36);
+      badge(`${Math.round(42+54*clamp(1-d/450))} °C`,p.x,Math.max(45,p.y-119));
+      if(!drag)hint(p,hotspot,now);
+      if(drag&&now-beep>Math.max(130,d)){tone(710,.05);beep=now}
+    }
+    return
+  }
+  ctx.drawImage(spreader,0,0,1000,560);
+  if(stage===4){testButton('温度复测');return}
+  ctx.save();ctx.translate(500,280);ctx.scale(1-amount,1-amount);
+  path(ctx,[[-135,-15],[-73,-72],[19,-81],[110,-56],[136,8],[68,76],[-46,68],[-119,40]],gradient(ctx,-120,-80,200,180,copper));
+  ctx.restore();
+  if(stage===2){if(misses||now-entered>2000)hint(center,null,now);return}
+  if(!equipped){toolDock('注胶笔');return}
+  const tip=drag?.drawing||distance(p,center)<110?center:p;
+  pen(tip.x,tip.y);
+  if(!drag?.drawing)hint(center,null,now);
+  badge(`填充 ${Math.floor(amount*100)}%`,500,422)
+}
+function buster(now){
+  ctx.save();
+  if(stage===1){
+    ctx.translate(500,280);ctx.scale(.72,.72);ctx.translate(-500,-280)
+  }
+  ctx.drawImage(contacts,0,0,1000,560);ctx.restore();
+  if(stage===1||finish){
+    const u=finish?clamp((now-finish)/2100):amount,x=finish?u*1000:155+540*u;
+    if(!finish)particle(ctx,695,280);
+    ctx.fillStyle='#32ffbf25';ctx.fillRect(0,0,x,560);
+    glow(ctx,x,280,145,'#68f9d4');path(ctx,[[x,48],[x,512]],'#95fff1',5);
+    if(finish){badge(u===1?'✓  无残留颗粒':'复检中',500,470);return}
+    pen(x,212);
+    if(!drag)hint({x,y:280},{x:695,y:280},now);
+    return
+  }
+  if(stage===4){testButton('表面复检');return}
+  const held=drag?.drawing;
+  if(stage===3){
+    box(ctx,752,326,226,154,28,gradient(ctx,752,326,226,154,steel));
+    box(ctx,764,338,202,130,20,'#142332');text(ctx,'收集盒',865,414,27,'#abffe8')
+  }
+  const t=held?p:center;
+  particle(ctx,t.x,t.y);
+  if(stage===2){if(misses||now-entered>2000)hint(center,null,now);return}
+  if(!equipped){toolDock('镊子');return}
+  tweezers(ctx,p.x,p.y,held);
+  if(!held)hint(center,tray,now)
+}
+function microscope(now){
+  if(stage>=4&&(!finish||now-finish<1600)){repair(now);return}
+  const elapsed=finish?now-finish-1600:now-entered;
+  const level=finish?Math.max(0,2-Math.floor(elapsed/460)):stage;
+  const z=finish&&level?1-.56*(elapsed%460)/460:1-.38*(1-clamp(elapsed/460))**2;
+  ctx.save();ctx.translate(500,280);ctx.scale(z,z);ctx.translate(-500,-280);
+  if(level===0){
+    assembly(ctx,1,0,angle);
+    if(!finish){glow(ctx,500,280,85,'#76faff');hint(center,null,now)}
+  }else if(level===1){
+    ctx.drawImage(silicon,0,0,1000,560);
+    if(!finish){
+      glow(ctx,spark.x,spark.y,92,'#ffc531');text(ctx,'✦',spark.x,spark.y+18,56);
+      circle(ctx,p.x,p.y,89,'#93fffa',6);text(ctx,'+',p.x,p.y+12,40);
+      if(!drag)hint(p,spark,now)
+    }
+  }else if(level===2){
+    ctx.save();ctx.translate(500,280);ctx.scale(1+amount,1+amount);ctx.rotate(-.37);
+    ctx.drawImage(silicon,-660,-510,1320,1020);
+    for(let x=-720;x<=630;x+=90){
+      const track=[[x,-530],[x,-98],[x+105,8],[x+105,560]];
+      path(ctx,track,'#210f06',58);path(ctx,track,gradient(ctx,x,0,150,0,copper),46);
+      path(ctx,track,'#ffd690',4);
+      circle(ctx,x+106,84,18,'#654128');circle(ctx,x+106,84,13,'#ffdd9b',4)
+    }
+    ctx.restore();
+    if(!finish)hint({x:500,y:400},{x:500,y:130},now)
+  }else{
+    ctx.filter=`blur(${Math.abs(.72-amount)*27}px)`;
+    ctx.drawImage(beforeEdit,0,0,1000,560);ctx.filter='none';
+      box(ctx,175,413,650,95,30,'#101832df');
+      box(ctx,220,456,560,9,5,'#7c92ae');box(ctx,567,445,116,30,15,'#56efbd');
+      circle(ctx,220+amount*560,460,23,'white');
+      if(!drag)hint({x:220+amount*560,y:460},{x:621,y:460},now)
+  }
+  ctx.restore();
+}
+function effects(now){
+  fx=fx.filter(f=>now-f.time<700);
+  for(const f of fx){
+    const u=clamp((now-f.time)/700);
+    ctx.save();ctx.globalAlpha=1-u*u;
+    if(f.radius>150)circle(ctx,f.x,f.y,Math.sqrt(u)*f.radius,'#8dfff3',10*(1-u));
+    for(let j=0;j<24;j++){
+      const d=f.radius*(.6+j%4*.15)*Math.sqrt(u);
+      circle(ctx,f.x+d*Math.cos(j*2.4),f.y+d*Math.sin(j*2.4),7*(1-u),['#ffdc63','#59fff5','white'][j%3])
+    }
+    ctx.shadowColor='#13132f';ctx.shadowBlur=7;text(ctx,f.label,f.x,f.y-68*u,34);
+    ctx.restore()
+  }
+}
+function results(){
+  $('dialog h2').textContent=['散热修复完成','开路修复完成','触点清洁完成','短路修复完成'][mode];
+  $('dialog strong').textContent='验证通过';
+  $('dialog p').textContent=[
+    '相同负载下，峰值温度从 96 °C 降至 58 °C。',
+    '金属互连已补齐，测试信号顺利通过断点。',
+    '金属颗粒已移除，触点间无残留异物。',
+    '已去除金属桥，两条线路恢复独立传输。'
+  ][mode];
+  $('#compare').hidden=mode===1;
+  if(mode!==1){
+    const c=$('#compare').getContext('2d');
+    c.clearRect(0,0,800,300);
+    [beforeEdit,surface].forEach((img,i)=>{
+      c.save();c.translate(i*410,0);
+      if(mode===3)c.drawImage(img,600,310,800,500,0,0,390,244);
+      else if(mode===0){
+        c.scale(.39,244/560);thermalMap(c,i)
+      }else{
+        c.drawImage(contacts,600,310,800,500,0,0,390,244);
+        if(!i)particle(c,195,122)
+      }
+      c.restore();
+      text(c,[['96 °C','58 °C'],[],['清洁前','清洁后'],['去桥前','去桥后']][mode][i],195+i*410,288,32,'#283150')
+    })
+  }
+  dialog.showModal()
+}
+function draw(now){
+  if(mode===0&&stage===actionStep()&&drag?.drawing){
+    amount=clamp(drag.initial+(now-drag.time)/1400);
+    if(amount===1)advance(now)
+  }
+  const [name,tip]=stages[mode][stage];
+  $('#score').textContent=`${stage+1} / ${stages[mode].length}`;
+  $('#progress').textContent=name;
+  const instruction=equipped?['按住铜色缺口，直到填充完成','按住光圈向右拖到另一端，补齐断线','按住金属颗粒，拖进右下角收集盒','按住光圈向下划过金属桥，去掉多余连接'][mode]:tip;
+  $('#tip').textContent=finish?'':instruction;
+  ctx.clearRect(0,0,1000,560);
+  [inspection,layers,inspection,microscope][mode](now);
+  effects(now);
+  if(finish){
+    if(now-finish>3500){results();return}
+  }
+  frame=requestAnimationFrame(draw)
+}
+buildCards();
+</script>
+</html>
